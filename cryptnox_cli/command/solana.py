@@ -1,12 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Module containing command for sending native SOL on the Solana network.
+Module containing command for sending native SOL on the Solana network and for
+deriving Solana addresses / public keys.
 
 Solana uses the Ed25519 (EdDSA) curve, available on Cryptnox applet v2.0+. The
 card derives the Ed25519 key, signs the raw transaction message bytes (Ed25519
 is pure - the card hashes internally), and the resulting 64-byte signature is
 assembled into a broadcastable transaction.
+
+Every subcommand is built to run in a single invocation. The stored card
+configuration only provides defaults; command-line flags override it following
+the resolution order flag -> config -> built-in default.
 """
+import json
+import sys
 from decimal import Decimal
 
 import cryptnox_sdk_py
@@ -14,6 +21,7 @@ import requests
 from tabulate import tabulate
 
 from .command import Command
+from .helper import security
 from .helper.config import create_config_method
 from .helper.helper_methods import sign
 
@@ -29,18 +37,31 @@ except ImportError:
 
 class Solana(Command):
     """
-    Command for sending payment on the Solana network
+    Command for sending payment and deriving keys on the Solana network
     """
     _name = enums.Command.SOLANA.value
 
     def _execute(self, card) -> int:
-        self._check(card)
+        action = self.data.solana_action
+
+        if not self._authenticate(card):
+            return -1
 
         try:
-            if self.data.solana_action == "send":
-                return self._send(card)
-            if self.data.solana_action == "config":
+            if action == "config":
                 return create_config_method(card, self.data.key, self.data.value, "solana")
+
+            derivation, path, network, endpoint = self._resolve(card)
+
+            if action == "address":
+                return self._address(card, derivation, path)
+            if action == "public-key":
+                return self._public_key(card, derivation, path)
+            if action == "send":
+                return self._send(card, derivation, path, network, endpoint)
+        except KeyError:
+            print("Derivation is invalid")
+            return 1
         except requests.RequestException as error:
             # requests.HTTPError is a subclass, so this covers both.
             print(f"There was an issue in communication: {error}")
@@ -51,30 +72,103 @@ class Solana(Command):
 
         return 0
 
-    def _send(self, card) -> int:
+    def _authenticate(self, card) -> bool:
+        """
+        Open the card.
+
+        When a PIN is supplied with ``-p/--pin`` it is used directly so the
+        command runs without any interactive prompt; otherwise the standard
+        interactive check is used (unchanged behaviour).
+
+        :return: Whether the card is authenticated
+        :rtype: bool
+        """
+        if card.open:
+            return True
+
+        pin = self._pin()
+        if not pin:
+            return self._check(card)
+
+        card.check_init()
+        if not card.valid_key:
+            raise cryptnox_sdk_py.exceptions.SeedException("The key is not generated")
+
+        return security._check_pin_code(card, pin)
+
+    def _resolve(self, card):
+        """
+        Resolve derivation, path, network and endpoint using the order
+        flag -> stored config -> built-in default.
+
+        An explicit ``--endpoint`` always wins. When only ``--network`` is given
+        the configured endpoint is ignored (it may point at a different network).
+
+        :raises KeyError: When the resolved derivation name is not valid
+        """
+        config = get_configuration(card)["solana"]
+
+        derivation_name = getattr(self.data, "derivation", None) or config.get("derivation") \
+            or "DERIVE"
+        derivation = cryptnox_sdk_py.Derivation[derivation_name]
+
+        path = getattr(self.data, "path", None) or config.get("path") or wallet.PATH
+
+        explicit_network = getattr(self.data, "network", None)
+        explicit_endpoint = getattr(self.data, "endpoint", None)
+        network = explicit_network or config.get("network") or "mainnet"
+        if explicit_endpoint:
+            endpoint = explicit_endpoint
+        elif explicit_network:
+            endpoint = ""
+        else:
+            endpoint = config.get("endpoint") or ""
+
+        return derivation, path, network, endpoint
+
+    def _pin(self) -> str:
+        pin = getattr(self.data, "pin", None)
+        if not pin:
+            return ""
+        return pin[0] if isinstance(pin, (list, tuple)) else str(pin)
+
+    @staticmethod
+    def _public_key_hex(card, derivation, path) -> str:
+        # CURRENT_KEY signs/derives the active key: the path must be empty.
+        derive_path = "" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else path
+        return card.get_public_key(derivation, key_type=cryptnox_sdk_py.KeyType.ED25519,
+                                   path=derive_path, compressed=False)
+
+    def _address(self, card, derivation, path) -> int:
+        public_key = Solana._public_key_hex(card, derivation, path)
+        sol_address = wallet.address(public_key)
+
+        if self._json():
+            print(json.dumps({"address": sol_address}))
+        else:
+            print(sol_address)
+
+        return 0
+
+    def _public_key(self, card, derivation, path) -> int:
+        public_key = Solana._public_key_hex(card, derivation, path)
+
+        if self._json():
+            print(json.dumps({"public_key": public_key}))
+        else:
+            print(public_key)
+
+        return 0
+
+    def _send(self, card, derivation, path, network, endpoint) -> int:
         if not wallet.sdk_supports_ed25519():
             print("This version of cryptnox-sdk-py does not support Solana (Ed25519).\n"
                   "Update it with: pip install --upgrade cryptnox-sdk-py")
             return -1
 
-        config = get_configuration(card)["solana"]
-
-        try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]]
-        except KeyError:
-            print("Derivation is invalid")
-            return 1
-
-        # An explicit --network must never be silently overridden by a configured
-        # endpoint (which may point at a different network); ignore the override then.
-        explicit_network = getattr(self.data, "network", None)
-        network = explicit_network or config["network"]
-        endpoint = "" if explicit_network else config["endpoint"]
         api = wallet.SolanaApi(network, endpoint)
 
-        path = "" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else wallet.PATH
-        public_key = card.get_public_key(derivation, key_type=cryptnox_sdk_py.KeyType.ED25519,
-                                         path=path, compressed=False)
+        public_key = Solana._public_key_hex(card, derivation, path)
         from_address = wallet.address(public_key)
 
         lamports = int(self.data.amount * wallet.LAMPORTS_PER_SOL)
@@ -93,8 +187,9 @@ class Solana(Command):
                   "A transfer to a new account may be rejected by the network.")
 
         balance = balance_lamports / wallet.LAMPORTS_PER_SOL
-        if not Solana._confirm(from_address, self.data.address, balance, self.data.amount,
-                               api.url):
+        if not self._skip_confirm() and \
+                not Solana._confirm(from_address, self.data.address, balance, self.data.amount,
+                                    api.url):
             print("Canceled by the user.")
             return -1
 
@@ -106,9 +201,11 @@ class Solana(Command):
         message_bytes = bytes(message)
 
         print("\nSigning with the Cryptnox")
+        sign_path = "" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else path
         try:
             signature = sign(card, message_bytes, derivation,
-                             key_type=cryptnox_sdk_py.KeyType.ED25519, path=path)
+                             key_type=cryptnox_sdk_py.KeyType.ED25519, path=sign_path,
+                             pin_code=self._pin())
         except ValueError as error:
             print(f"Error signing with the card: {error}")
             return -1
@@ -122,10 +219,31 @@ class Solana(Command):
         transaction = wallet.assemble_transaction(message, signature)
         tx_signature = api.send_transaction(transaction)
 
-        print(f"\nTransaction id: {tx_signature}\n"
-              f"Balance might take some time to be refreshed.")
+        if self._json():
+            print(json.dumps({
+                "transaction_id": str(tx_signature),
+                "from": from_address,
+                "to": self.data.address,
+                "amount": str(self.data.amount),
+                "network": network,
+            }))
+        else:
+            print(f"\nTransaction id: {tx_signature}\n"
+                  f"Balance might take some time to be refreshed.")
 
         return 0
+
+    def _json(self) -> bool:
+        return bool(getattr(self.data, "json", False))
+
+    def _skip_confirm(self) -> bool:
+        if getattr(self.data, "yes", False):
+            return True
+        try:
+            return not sys.stdin.isatty()
+        except (ValueError, AttributeError):
+            # No usable stdin (e.g. detached / closed): treat as non-interactive.
+            return True
 
     @staticmethod
     def _confirm(from_address: str, to_address: str, balance: float, amount: Decimal,

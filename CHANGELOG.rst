@@ -2,6 +2,22 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+Added
+^^^^^
+- ``solana address`` command — derive and print the Solana address locally (no network)
+- ``solana public-key`` command — print the raw Ed25519 public key locally (no network)
+- Shared Solana flags on every subcommand: ``--derivation``, ``--path``, ``-p/--pin`` and ``--json``
+- ``solana send`` now accepts ``--endpoint`` and ``-y/--yes`` (skip confirmation) so it can build, sign and broadcast in a single invocation with no prior configuration
+- ``solana config --help`` now lists the valid keys and values
+
+Changed
+^^^^^^^
+- Every ``solana`` command runs in a single invocation; command-line flags override the stored configuration following the order flag → config → default. The stored configuration is kept purely as a set of defaults
+- ``solana send`` skips the confirmation prompt when ``-y/--yes`` is given or when stdin is not a TTY
+
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------
 
