@@ -28,7 +28,12 @@ jobs:
           languages: python
           queries: security-and-quality
 
+      # ponytail: private repo has no GitHub Advanced Security, so the SARIF
+      # upload inside analyze always errors with "Code scanning is not enabled".
+      # Keep the scan running but non-blocking; drop continue-on-error once GHAS
+      # (or public visibility) enables code scanning.
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
+        continue-on-error: true
         with:
           category: CodeQL
