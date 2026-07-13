@@ -3,6 +3,7 @@
 Module containing command for getting information about the card
 """
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 from typing import List, Dict
 
 import cryptnox_sdk_py
@@ -118,8 +119,10 @@ class Info:
 
     @staticmethod
     def _fetch_solana_pubkey(card):
-        # Returns None on pre-2.0 cards (the SDK raises a version-guard exception
-        # for Ed25519 ops) or any other communication error.
+        # None -> pre-2.0 applet (SDK's version guard rejects Ed25519).
+        # ""   -> any other derivation/communication error.
+        # These are distinguished so the info table doesn't mislabel a network
+        # blip as "Requires applet v2.0".
         try:
             return card.get_public_key(
                 cryptnox_sdk_py.Derivation.DERIVE,
@@ -127,8 +130,10 @@ class Info:
                 path=solana_wallet.PATH,
                 compressed=False
             )
-        except Exception:
+        except cryptnox_sdk_py.exceptions.AppletVersionException:
             return None
+        except Exception:
+            return ""
 
     @staticmethod
     def _get_btc_info(config, pubkey) -> dict:
@@ -207,9 +212,12 @@ class Info:
         network = config.get("network", "mainnet").lower()
         tabulate_data = {"name": "SOL", "network": network, "balance": "--"}
 
-        # Pre-2.0 applets cannot derive an Ed25519 key, so the pubkey is None.
+        # None -> pre-2.0 applet (no Ed25519); "" -> derivation/communication error.
         if pubkey is None:
             tabulate_data["address"] = "Requires applet v2.0"
+            return tabulate_data
+        if not pubkey:
+            tabulate_data["address"] = "Error"
             return tabulate_data
 
         try:
@@ -221,8 +229,9 @@ class Info:
 
         try:
             api = solana_wallet.SolanaApi(network, config.get("endpoint", ""))
-            balance = api.get_balance(tabulate_data["address"])
-            tabulate_data["balance"] = f"{balance} SOL"
+            balance_lamports = api.get_balance(tabulate_data["address"])
+            balance_sol = Decimal(balance_lamports) / solana_wallet.LAMPORTS_PER_SOL
+            tabulate_data["balance"] = f"{balance_sol:f} SOL"
         except Exception as error:
             print(f"There's an issue in retrieving Solana balance: {error}")
             tabulate_data["balance"] = "Network issue"

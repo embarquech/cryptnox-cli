@@ -132,18 +132,25 @@ class SolanaApi:
             raise ValueError(data["error"].get("message", "Solana RPC error"))
         return data["result"]
 
-    def get_balance(self, sol_address: str) -> float:
+    def get_balance(self, sol_address: str) -> int:
         """
-        Return the balance of *sol_address* in SOL (not lamports).
+        Return the balance of *sol_address* in lamports.
+
+        Kept as an integer end-to-end; converting to SOL (float) and back would
+        risk off-by-one errors in the funds check.
         """
         result = self._rpc("getBalance", [sol_address])
-        return result["value"] / LAMPORTS_PER_SOL
+        return result["value"]
 
     def get_latest_blockhash(self) -> str:
         """
         Return a recent blockhash as a base58 string.
+
+        Uses ``confirmed`` (not ``finalized``): a finalized blockhash lags ~32
+        slots, so it has already burned part of its validity window and can
+        expire during a slow confirmation.
         """
-        result = self._rpc("getLatestBlockhash", [{"commitment": "finalized"}])
+        result = self._rpc("getLatestBlockhash", [{"commitment": "confirmed"}])
         return result["value"]["blockhash"]
 
     def send_transaction(self, transaction: Transaction) -> str:

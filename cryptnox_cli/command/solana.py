@@ -62,8 +62,13 @@ class Solana(Command):
             print("Derivation is invalid")
             return 1
 
-        network = getattr(self.data, "network", None) or config["network"]
-        api = wallet.SolanaApi(network, config["endpoint"])
+        # An explicit --network must win over a configured endpoint. Otherwise a
+        # stored endpoint (typically mainnet) silently overrides --network devnet
+        # and real funds go to the wrong cluster.
+        explicit_network = getattr(self.data, "network", None)
+        network = explicit_network or config["network"]
+        endpoint = "" if explicit_network else config["endpoint"]
+        api = wallet.SolanaApi(network, endpoint)
 
         path = "" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else wallet.PATH
         public_key = card.get_public_key(derivation, key_type=cryptnox_sdk_py.KeyType.ED25519,
@@ -72,11 +77,18 @@ class Solana(Command):
 
         lamports = int(self.data.amount * wallet.LAMPORTS_PER_SOL)
 
-        balance = api.get_balance(from_address)
-        balance_lamports = int(balance * wallet.LAMPORTS_PER_SOL)
+        balance_lamports = api.get_balance(from_address)
         if balance_lamports < lamports + wallet.BASE_FEE_LAMPORTS:
             print("Not enough funds for the transaction")
             return -2
+
+        balance_sol = Decimal(balance_lamports) / wallet.LAMPORTS_PER_SOL
+
+        # Confirm BEFORE signing: declining must not leave a valid signed
+        # transaction, and signing last keeps the blockhash as fresh as possible.
+        if not Solana._confirm(from_address, self.data.address, balance_sol, self.data.amount):
+            print("Canceled by the user.")
+            return -1
 
         blockhash = api.get_latest_blockhash()
         message = wallet.build_transfer_message(public_key, self.data.address, lamports, blockhash)
@@ -89,10 +101,6 @@ class Solana(Command):
             print("Error in getting signature")
             return -1
 
-        if not Solana._confirm(from_address, self.data.address, balance, self.data.amount):
-            print("Canceled by the user.")
-            return -1
-
         transaction = wallet.assemble_transaction(message, signature)
         tx_signature = api.send_transaction(transaction)
 
@@ -102,7 +110,7 @@ class Solana(Command):
         return 0
 
     @staticmethod
-    def _confirm(from_address: str, to_address: str, balance: float, amount: Decimal) -> bool:
+    def _confirm(from_address: str, to_address: str, balance: Decimal, amount: Decimal) -> bool:
         fee = Decimal(wallet.BASE_FEE_LAMPORTS) / wallet.LAMPORTS_PER_SOL
 
         def sol(value) -> str:
