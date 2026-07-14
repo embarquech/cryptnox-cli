@@ -1,0 +1,10 @@
+# OSV-Scanner ignore list. See .github/workflows/osv-scanner.yml.
+# ponytail: only unfixable findings belong here; anything with a fix should be bumped instead.
+
+[[IgnoredVulns]]
+id = "GHSA-wj6h-64fc-37mp"
+reason = "Minerva timing side-channel in python-ecdsa (transitive via eth-account). No fixed version exists — maintainers consider timing attacks out of scope for the pure-Python lib. Not exploitable here: signing happens on the card; ecdsa is only used client-side for Ethereum key handling."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-1325"
+reason = "Duplicate advisory ID for the same python-ecdsa Minerva timing side-channel. See GHSA-wj6h-64fc-37mp above."

@@ -48,6 +48,8 @@ jobs:
 
       # 5. Deploy HTML documentation to GitHub Pages
       - name: Deploy to GitHub Pages
+        # Deploy only on push to the canonical repo, where DOCS_DEPLOY_TOKEN exists
+        if: github.event_name == 'push' && github.repository == 'cryptnox/cryptnox-cli'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.DOCS_DEPLOY_TOKEN }}
