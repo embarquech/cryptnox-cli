@@ -283,8 +283,13 @@ def process_command_with_puk(
 
 
 def _check_pin_code(card, pin_code, handle_exception: bool = True) -> bool:
+    # Hand the card a mutable buffer and zero it the moment verification returns,
+    # so this copy of the cleartext PIN does not linger. The card keeps the
+    # session (card.open), not the PIN. The str upstream is immutable and cannot
+    # be wiped — that residual copy is the pure-Python limit noted in the ticket.
+    pin_buf = bytearray(str(pin_code), "ascii")
     try:
-        card.verify_pin(str(pin_code))
+        card.verify_pin(pin_buf)
     except cryptnox_sdk_py.exceptions.PinBlockedException:
         print("PIN is locked. Use the unlock_pin command to unlock it before attempting this operation.")
         raise
@@ -300,6 +305,9 @@ def _check_pin_code(card, pin_code, handle_exception: bool = True) -> bool:
         print(f"{number_of_retries} {try_str} remaining before the card is locked.")
 
         return False
+    finally:
+        for i in range(len(pin_buf)):
+            pin_buf[i] = 0
 
     return True
 

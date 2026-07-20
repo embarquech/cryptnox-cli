@@ -302,6 +302,7 @@ class InteractiveCli:
 
         try:
             args = self.parser.parse_args(execute)
+            options.warn_if_pin_on_cmdline(args)
         except SystemExit:
             pass
         except ValueError:
