@@ -14,8 +14,7 @@ from . import eth
 from . import solana
 from .common import (
     add_config_sub_parser,
-    add_pin_option,
-    warn_if_pin_on_cmdline  # noqa: F401  (re-exported for interactive_cli)
+    add_pin_option
 )
 from .. import user_keys
 from ..helper.helper_methods import IntRange

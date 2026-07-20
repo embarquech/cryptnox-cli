@@ -306,8 +306,8 @@ def _check_pin_code(card, pin_code, handle_exception: bool = True) -> bool:
 
         return False
     finally:
-        for i in range(len(pin_buf)):
-            pin_buf[i] = 0
+        for i, _ in enumerate(pin_buf):
+            pin_buf[i] = 0  # zero the PIN buffer once verification is done
 
     return True
 

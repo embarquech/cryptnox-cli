@@ -15,6 +15,7 @@ try:
     import config
     import enums
     from command.options import options
+    from command.options.common import warn_if_pin_on_cmdline
     from command.helper import security
     from command.helper.cards import (
         CardManager,
@@ -25,6 +26,7 @@ except ImportError:
     from . import config
     from . import enums
     from .command.options import options
+    from .command.options.common import warn_if_pin_on_cmdline
     from .command.helper import security
     from .command.helper.cards import (
         CardManager,
@@ -302,7 +304,7 @@ class InteractiveCli:
 
         try:
             args = self.parser.parse_args(execute)
-            options.warn_if_pin_on_cmdline(args)
+            warn_if_pin_on_cmdline(args)
         except SystemExit:
             pass
         except ValueError:
