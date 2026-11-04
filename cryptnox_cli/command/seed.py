@@ -122,7 +122,7 @@ class Seed(Command):
             print(error)
             return -2
 
-        pin_code = Seed._get_pin_code(second_card)
+        pin_code = Seed._get_pin_code(second_card, multi_step=True)
         second_card_data = second_card.dual_seed_public_key(pin_code)
         second_card.dual_seed_load(first_card_data, pin_code)
         print(f"Remove card with serial number {second_card.serial_number} (second card) and "
@@ -148,11 +148,14 @@ class Seed(Command):
         return 0
 
     @staticmethod
-    def _get_pin_code(card: cryptnox_sdk_py.Card) -> str:
+    def _get_pin_code(card: cryptnox_sdk_py.Card, multi_step: bool = False) -> str:
         card.check_init()
 
         pin_code = ""
-        if not card.open:
+        if multi_step and security.single_use_user_key(card) and card.pin_authentication:
+            # The PIN goes inline with each step; a user-key login would cover only the first.
+            pin_code = security.check_pin_code(card)
+        elif not card.open:
             try:
                 if not user_keys.authenticate(card):
                     pin_code = security.check_pin_code(card)
@@ -246,7 +249,7 @@ class Seed(Command):
         :param card: The Cryptnox card
         :return: 0 on success, -1 on error
         """
-        pin_code = Seed._get_pin_code(card)
+        pin_code = Seed._get_pin_code(card, multi_step=True)
         seed = card.generate_random_number(32)
         mnemonic = cryptos.entropy_to_words(seed)
 
