@@ -81,7 +81,7 @@ jobs:
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
       
       - name: Upload Semgrep SARIF to GitHub Security
-        if: always() && hashFiles('semgrep.sarif') != ''
+        if: always() && hashFiles('semgrep.sarif') != '' && github.repository == 'cryptnox/cryptnox-cli'
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
