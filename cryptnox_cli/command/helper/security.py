@@ -19,7 +19,7 @@ def _getpass(prompt='Password: ', mask='*'):
     """
     import sys
     if sys.platform == 'win32':
-        from msvcrt import getch
+        from msvcrt import getch  # pylint: disable=import-error  # Windows-only
         entered = []
         sys.stdout.write(prompt)
         sys.stdout.flush()
