@@ -41,7 +41,7 @@ cffi==2.0.0; platform_python_implementation != 'PyPy'
 charset-normalizer==3.4.0; python_full_version >= '3.7.0'
 ckzg==2.0.1
 colander==2.0; python_version >= '3.7'
-cryptnox-sdk-py==1.0.2
+cryptnox-sdk-py==1.0.5
 cryptography==48.0.1; python_version >= '3.7'
 cytoolz==1.0.0; implementation_name == 'cpython'
 ecdsa==0.19.2; python_version >= '2.6' and python_version not in '3.0, 3.1, 3.2, 3.3, 3.4'
