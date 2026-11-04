@@ -96,6 +96,12 @@ class Command(metaclass=abc.ABCMeta):
         except cryptnox_sdk_py.exceptions.PinBlockedException as error:
             print(error)
             result = -1
+        # ponytail: getattr until the SDK ships WipeException; `()` matches nothing.
+        except getattr(cryptnox_sdk_py.exceptions, "WipeException", ()):
+            # Neutral wording on purpose: same message as an ordinary reset.
+            del self._cards[card.serial_number]
+            print("The card was reset.\nTo initialize card run : init")
+            result = -1
         except (cryptnox_sdk_py.exceptions.CryptnoxException, NotImplementedError) as error:
             print(error)
             result = -1
