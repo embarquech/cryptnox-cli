@@ -57,6 +57,8 @@ Added
 Fixed
 ^^^^^
 - Fixed ``ModuleNotFoundError`` for ``manufacturer_certificate`` command in packaged installer (MSIX/MSI) — the module was missing from PyInstaller's ``hiddenimports``, causing all commands to fail at runtime in the frozen executable
+- ``Command._handle_execution`` now returns the ``run_execute()`` result instead of discarding it
+- Resolved CodeQL and Semgrep code scanning alerts
 
 `1.0.4 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.3...ver1.0.4>`_
 ------------------------------------------------------------------------------------------------
