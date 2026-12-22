@@ -69,6 +69,13 @@ def add(name: str, card: cryptnox_sdk_py.Card, description: str, puk: str) -> bo
 
         return False
 
+    if user_key.slot_index == cryptnox_sdk_py.SlotIndex.FIDO:
+        print(
+            "FIDO slot enrollment requires WebAuthn (rp_id_hash + assertion); "
+            "not supported via CLI."
+        )
+        return False
+
     card.user_key_add(user_key.slot_index, description, public_key, puk)
     print('Checking newly added key')
     nonce = card.user_key_challenge_response_nonce()
@@ -92,7 +99,8 @@ def authenticate(card: cryptnox_sdk_py.Card, message: bytes = b"", musig2: bool 
 
     Every attempt fetches a fresh single-use card nonce and signs it with the
     domain of the operation (rc.11): general-auth without a message, sign-auth
-    (or MuSig2 sign-auth) bound to the message otherwise.
+    (or MuSig2 sign-auth) bound to the message otherwise. FIDO (slot 3) uses
+    WebAuthn via the SDK and is skipped here.
 
     :param cryptnox_sdk_py.Card card: Card to use to authenticate
     :param bytes message: Message to sign to open the card, if left empty, challenge-response
@@ -114,6 +122,9 @@ def authenticate(card: cryptnox_sdk_py.Card, message: bytes = b"", musig2: bool 
             continue
 
         if not user_key_cls.enabled(card):
+            continue
+
+        if user_key.slot_index == cryptnox_sdk_py.SlotIndex.FIDO:
             continue
 
         nonce = card.user_key_challenge_response_nonce()  # single-use: one per attempt
