@@ -30,9 +30,17 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y swig libpcsclite-dev pcscd
 
-      - name: Install Python dependencies
+      - name: Install the SDK from source
+        # Before requirements.txt, deliberately. 1.0.6 is not on PyPI, so the
+        # pin there would resolve to the published 1.0.5 and lint this CLI
+        # against an SDK without the code it calls. Installed first, the pin
+        # is already satisfied and pip leaves it alone.
         run: |
           python -m pip install --upgrade pip
+          pip install "cryptnox-sdk-py @ git+https://github.com/embarquech/cryptnox-sdk-py@feature/dual_seed_host_entropy"
+
+      - name: Install Python dependencies
+        run: |
           pip install -r requirements.txt
 
       - name: Install Pylint

@@ -38,7 +38,12 @@ certifi==2026.10.23; python_version >= '3.7'
 cffi==2.1.1; platform_python_implementation != 'PyPy'
 charset-normalizer==3.5.2; python_full_version >= '3.7.0'
 ckzg==2.1.8
-cryptnox-sdk-py==1.0.5
+# 1.0.6 is not on PyPI: it lives on the embarquech branch. Pulled from git so a
+# dev environment gets the SDK this CLI needs instead of the published 1.0.5,
+# which installs cleanly and then fails at import (no secure_pin, no
+# user_key_general_preimage). Drop this line for a plain version pin once the
+# work is upstream and released.
+cryptnox-sdk-py @ git+https://github.com/embarquech/cryptnox-sdk-py@feature/dual_seed_host_entropy
 cryptography==50.0.2; python_version >= '3.9'
 cytoolz==1.2.0; implementation_name == 'cpython'
 eth-abi==6.0.0; python_version >= '3.10' and python_version < '4'
