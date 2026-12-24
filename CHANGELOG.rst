@@ -7,6 +7,11 @@ Unreleased
 
 Fixed
 ^^^^^
+- On applet 2.0+ cards, user-key login is skipped only for multi-command flows
+  (``get_clearpubkey``, ``info``, send, history). Single-command flows such as
+  ``get_xpub`` still use PIV / Windows Hello.
+- ``--pin`` accepts only ASCII digits 0-9. Unicode digits previously passed
+  validation and then crashed when encoded as ASCII.
 - ``wipe_code`` status prints ``Wipe code: set (inactive)`` when PIN
   authentication is off, matching ``printable_flags``.
 
