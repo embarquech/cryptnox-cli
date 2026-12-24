@@ -43,7 +43,7 @@ class Info:
 
     @staticmethod
     def execute(card) -> int:
-        check(card)
+        check(card, multi_step=True)
         print("Gathering information from the network...")
 
         # Phase 1: fetch all public keys sequentially (card communication is not thread-safe)

@@ -49,7 +49,7 @@ class GetClearpubkey(Command):
         :return: 0 if successful, other number indicating an issue
         :rtype: int
         """
-        check(card)
+        check(card, multi_step=True)
 
         try:
             # Get key type from command line arguments, default to K1
