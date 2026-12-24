@@ -56,7 +56,7 @@ def pin_validator(value: str):
     :return: Given value
     :raises argparse.ArgumentTypeError: When value is not valid
     """
-    pattern = re.compile(r"^\d{4,9}$")
+    pattern = re.compile(r"^[0-9]{4,9}$")
 
     if not pattern.match(value):
         raise argparse.ArgumentTypeError("ERROR when input the PIN code, "
