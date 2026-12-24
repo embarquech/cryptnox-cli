@@ -66,7 +66,7 @@ class WipeCode(Command):
         elif card.pin_authentication:
             print("Wipe code: set")
         else:
-            print("Wipe code: set")
+            print("Wipe code: set (inactive)")
             ui.print_warning("The wipe code is INACTIVE while PIN authentication is disabled. "
                              "It will not erase the card until PIN authentication is enabled again.")
         return 0

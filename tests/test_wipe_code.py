@@ -83,12 +83,15 @@ def test_status_not_set(action, capsys):
 
 def test_status_set(capsys):
     result, out, _ = run(FakeCard(wipe_enabled=True), "status", capsys)
-    assert result == 0 and "Wipe code: set" in out and "INACTIVE" not in out
+    assert result == 0
+    assert "Wipe code: set (inactive)" not in out
+    assert "Wipe code: set" in out
+    assert "INACTIVE" not in out
 
 
 def test_status_set_but_inactive_without_pin_auth(capsys):
     result, out, _ = run(FakeCard(pin_auth=False, wipe_enabled=True), "status", capsys)
-    assert result == 0 and "Wipe code: set" in out and "INACTIVE" in out
+    assert result == 0 and "Wipe code: set (inactive)" in out and "INACTIVE" in out
 
 
 # --- set / remove -------------------------------------------------------------

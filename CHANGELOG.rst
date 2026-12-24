@@ -2,6 +2,14 @@
 Changelog
 =========
 
+Unreleased
+------------------------------------------------------------------------------------------------
+
+Fixed
+^^^^^
+- ``wipe_code`` status prints ``Wipe code: set (inactive)`` when PIN
+  authentication is off, matching ``printable_flags``.
+
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------
 
