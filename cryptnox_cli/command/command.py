@@ -146,12 +146,15 @@ class Command(metaclass=abc.ABCMeta):
         return NotImplemented
 
     @staticmethod
-    def _check(card, check_seed: bool = True) -> bool:
+    def _check(card, check_seed: bool = True, multi_step: bool = False) -> bool:
         """
         Check if card is initialized and pin code is saved.
 
         :param Card card: Card to use
         :param bool check_seed: If True checks if seed is generated
+        :param bool multi_step: Skip user-key on applet 2.0+ PIN-auth cards
+                                when the command will send more than one
+                                protected APDU after login.
         :return:
         """
-        return check(card, check_seed)
+        return check(card, check_seed, multi_step=multi_step)

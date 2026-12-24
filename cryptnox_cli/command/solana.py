@@ -34,7 +34,7 @@ class Solana(Command):
     _name = enums.Command.SOLANA.value
 
     def _execute(self, card) -> int:
-        self._check(card)
+        self._check(card, multi_step=True)
 
         try:
             if self.data.solana_action == "send":

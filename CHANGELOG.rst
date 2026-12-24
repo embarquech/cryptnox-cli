@@ -2,6 +2,17 @@
 Changelog
 =========
 
+Unreleased
+------------------------------------------------------------------------------------------------
+
+Fixed
+^^^^^
+- On applet 2.0+ cards, user-key login is skipped only for multi-command flows
+  (``get_clearpubkey``, ``info``, send, history). Single-command flows such as
+  ``get_xpub`` still use PIV / Windows Hello.
+- ``--pin`` accepts only ASCII digits 0-9. Unicode digits previously passed
+  validation and then crashed when encoded as ASCII.
+
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------
 
