@@ -416,7 +416,7 @@ class Contract(Command):
     def _transact(self, card):
         import web3
 
-        self._check(card)
+        self._check(card, multi_step=True)
 
         config = get_configuration(card)
 
@@ -542,7 +542,7 @@ class Eth(Command):
     _name = enums.Command.ETH.value
 
     def _execute(self, card) -> int:
-        self._check(card)
+        self._check(card, multi_step=True)
         try:
             if self.data.eth_action == "send":
                 return self._send(card)

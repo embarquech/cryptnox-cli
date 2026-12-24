@@ -95,12 +95,18 @@ def single_use_user_key(card) -> bool:
     return bool(card.applet_version) and card.applet_version[0] >= 2
 
 
-def check(card, check_seed: bool = True) -> bool:
+def check(card, check_seed: bool = True, multi_step: bool = False) -> bool:
     """
     Check if card is initialized and pin code is saved.
 
     :param Card card: Card to use
     :param bool check_seed: If True checks if seed is generated
+    :param bool multi_step: If True, skip user-key login on applet 2.0+ cards
+                            that still have PIN auth. A user-key grant covers
+                            only the next command there, so PIN is required
+                            for flows that send more than one (e.g.
+                            ``get_clearpubkey``). Single-command flows
+                            (``get_xpub``) keep user-key login.
     :return:
     """
     if card.open:
@@ -112,9 +118,11 @@ def check(card, check_seed: bool = True) -> bool:
         raise cryptnox_sdk_py.exceptions.SeedException("The key is not generated")
 
     result = False
-    # A user-key login can't carry a multi-command flow on a single-use card,
-    # so use the PIN there whenever PIN authentication is available.
-    if not (single_use_user_key(card) and card.pin_authentication):
+    # A user-key login can't carry a multi-command flow on a single-use card.
+    skip_user_key = (
+        multi_step and single_use_user_key(card) and card.pin_authentication
+    )
+    if not skip_user_key:
         try:
             result = user_keys.authenticate(card)
         except NotImplementedError:

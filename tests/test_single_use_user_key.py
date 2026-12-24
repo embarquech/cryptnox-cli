@@ -15,15 +15,19 @@ class FakeCard:
         pass
 
 
-def run_check(card):
+def run_check(card, multi_step=False):
     with mock.patch.object(security.user_keys, "authenticate", return_value=True) as user_key, \
             mock.patch.object(security, "check_pin_code", return_value="1234") as pin:
-        assert security.check(card)
+        assert security.check(card, multi_step=multi_step)
     return user_key.called, pin.called
 
 
 def test_v2_card_uses_pin_for_multi_command_flows():
-    assert run_check(FakeCard([2, 0, 0])) == (False, True)
+    assert run_check(FakeCard([2, 0, 0]), multi_step=True) == (False, True)
+
+
+def test_v2_card_single_command_keeps_user_key():
+    assert run_check(FakeCard([2, 0, 0])) == (True, False)
 
 
 def test_v2_card_without_pin_auth_falls_back_to_user_key():

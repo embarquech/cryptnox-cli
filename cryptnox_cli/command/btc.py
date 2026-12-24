@@ -34,7 +34,7 @@ class Btc(Command):
             print("Method not supported with this card type.")
             return -2
 
-        self._check(card)
+        self._check(card, multi_step=True)
 
         if self.data.action == "send":
             self._send(card)

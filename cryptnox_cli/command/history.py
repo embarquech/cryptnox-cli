@@ -29,7 +29,7 @@ class History(Command, ):
     _name = enums.Command.HISTORY.value
 
     def _execute(self, card) -> int:
-        self._check(card)
+        self._check(card, multi_step=True)
 
         page = self.data.page
         number_of_entries = card.signing_counter
