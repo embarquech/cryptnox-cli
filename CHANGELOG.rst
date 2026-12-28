@@ -7,6 +7,9 @@ Unreleased
 
 Fixed
 ^^^^^
+- On applet 2.0+ cards, user-key login is skipped only for multi-command flows
+  (``get_clearpubkey``, ``info``, send, history). Single-command flows such as
+  ``get_xpub`` still use PIV / Windows Hello.
 - ``--pin`` accepts only ASCII digits 0-9. Unicode digits previously passed
   validation and then crashed when encoded as ASCII.
 - ``verify_pin`` is called with ``str``, matching the published SDK. A
@@ -15,9 +18,22 @@ Fixed
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------
 
+Added
+^^^^^
+- Solana (SOL) support: ``solana send`` and ``solana config`` commands, Ed25519 address derivation from the card key, and mainnet/devnet/testnet network selection
+- PDF documentation build (pdflatex), with the cover logo generated from SVG at build time
+
+Changed
+^^^^^^^
+- Updated cryptnox-sdk-py to 1.0.5
+- Bumped dependencies flagged by Dependabot security alerts
+- Re-encoded requirements files as UTF-8
+
 Fixed
 ^^^^^
 - Fixed ``ModuleNotFoundError`` for ``manufacturer_certificate`` command in packaged installer (MSIX/MSI) — the module was missing from PyInstaller's ``hiddenimports``, causing all commands to fail at runtime in the frozen executable
+- ``Command._handle_execution`` now returns the ``run_execute()`` result instead of discarding it
+- Resolved CodeQL and Semgrep code scanning alerts
 
 `1.0.4 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.3...ver1.0.4>`_
 ------------------------------------------------------------------------------------------------

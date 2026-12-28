@@ -19,7 +19,7 @@ def _getpass(prompt='Password: ', mask='*'):
     """
     import sys
     if sys.platform == 'win32':
-        from msvcrt import getch
+        from msvcrt import getch  # pylint: disable=import-error  # Windows-only
         entered = []
         sys.stdout.write(prompt)
         sys.stdout.flush()
@@ -120,12 +120,28 @@ def easy_mode_puk(card):
     return "0" * card.PUK_LENGTH
 
 
-def check(card, check_seed: bool = True) -> bool:
+def single_use_user_key(card) -> bool:
+    """
+    Whether a user-key login covers only the next command (applet 2.0.0+).
+
+    :param Card card: Card to use
+    :return: True when every command after the login needs a fresh one
+    """
+    return bool(card.applet_version) and card.applet_version[0] >= 2
+
+
+def check(card, check_seed: bool = True, multi_step: bool = False) -> bool:
     """
     Check if card is initialized and pin code is saved.
 
     :param Card card: Card to use
     :param bool check_seed: If True checks if seed is generated
+    :param bool multi_step: If True, skip user-key login on applet 2.0+ cards
+                            that still have PIN auth. A user-key grant covers
+                            only the next command there, so PIN is required
+                            for flows that send more than one (e.g.
+                            ``get_clearpubkey``). Single-command flows
+                            (``get_xpub``) keep user-key login.
     :return:
     """
     if card.open:
@@ -137,11 +153,16 @@ def check(card, check_seed: bool = True) -> bool:
         raise cryptnox_sdk_py.exceptions.SeedException("The key is not generated")
 
     result = False
-    try:
-        result = user_keys.authenticate(card)
-    except NotImplementedError:
-        # User-key auth unsupported here; fall back to PIN authentication below
-        pass
+    # A user-key login can't carry a multi-command flow on a single-use card.
+    skip_user_key = (
+        multi_step and single_use_user_key(card) and card.pin_authentication
+    )
+    if not skip_user_key:
+        try:
+            result = user_keys.authenticate(card)
+        except NotImplementedError:
+            # User-key auth unsupported here; fall back to PIN authentication below
+            pass
 
     if not result:
         if card.pin_authentication:
