@@ -36,7 +36,7 @@ _Image.open(_io.BytesIO(_png)).save(
 project = 'cryptnox-cli'
 copyright = '2025, Cryptnox'
 author = 'Cryptnox'
-release = '1.0.5'
+release = '1.1.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -46,6 +46,7 @@ extensions = [
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
+    "sphinx_sitemap",
 ]
 
 # Disable autosummary generation to prevent hangs
@@ -65,7 +66,6 @@ autodoc_mock_imports = [
     # Cryptnox SDK (PyPI package: cryptnox-sdk-py)
     'cryptnox_sdk_py',
     # Input/Output
-    'stdiomask',
     'tabulate',
     # Web3 and Ethereum
     'web3',
@@ -86,7 +86,6 @@ autodoc_mock_imports = [
     'eth_abi',
     'eth_hash',
     'hexbytes',
-    'ecdsa',
     'rlp',
     # Validation
     'pydantic',
@@ -135,6 +134,12 @@ suppress_warnings = [
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
+html_baseurl = 'https://docs.cryptnox.com/cryptnox-cli/'
+
+# sphinx-sitemap writes sitemap.xml next to the pages, with html_baseurl as the prefix.
+# The docs hub (cryptnox.github.io) lists it in docs.cryptnox.com/robots.txt.
+sitemap_url_scheme = "{link}"
+sitemap_excludes = ["search.html", "genindex.html", "py-modindex.html"]
 html_theme = "sphinx_rtd_theme"
 html_static_path = ['_static']
 

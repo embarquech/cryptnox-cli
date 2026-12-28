@@ -46,3 +46,4 @@ class Command(Enum):
     TRANSFER = "transfer"
     CERTIFICATE = "cert"
     WIPE_CODE = "wipe_code"
+    MUSIG2 = "musig2"

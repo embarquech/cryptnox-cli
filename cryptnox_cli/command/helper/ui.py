@@ -10,7 +10,7 @@ from collections import namedtuple
 from typing import List, Union, Dict
 
 import cryptnox_sdk_py
-from .security import _getpass as getpass
+from .masked_input import getpass
 from tabulate import tabulate
 
 from . import security
@@ -207,7 +207,7 @@ def _verify_input(card: cryptnox_sdk_py.Card, method, text, verify_text,
     return value
 
 
-def get_bip39_passphrase(confirm_required: bool = True) -> str:
+def get_bip39_passphrase(confirm_required: bool = True, recovery: bool = False) -> str:
     print()
     print_warning("BIP39 PASSPHRASE FEATURE")
     print("A BIP39 passphrase is an optional extra password that provides additional security.")
@@ -220,19 +220,38 @@ def get_bip39_passphrase(confirm_required: bool = True) -> str:
     print("  • Press ENTER to skip passphrase (standard BIP39 with empty passphrase)")
     print()
 
+    if recovery:
+        print_warning("WALLET SET UP ON WINDOWS WITH VERSION 1.0.5 OR EARLIER?")
+        print("The passphrase prompt of those versions did not keep characters outside ASCII")
+        print("(accented letters, symbols, emoji). To open such a wallet:")
+        print("  • Set up with 1.0.4 or 1.0.5: enter the passphrase without those characters")
+        print("  • Pasted with Ctrl+V into the classic console: no passphrase was stored, answer No")
+        print("  • Set up with 1.0.3 or earlier: the characters were stored changed; contact support")
+        print("Then move the funds to a wallet created with this version.")
+        print("Details: https://docs.cryptnox.com/cryptnox-cli/cli.html#windows-passphrase")
+        print()
+
     use_passphrase = confirm("Do you want to use a BIP39 passphrase?")
+
+    passphrase = ""
+    while use_passphrase:
+        print()
+        print("Enter your BIP39 passphrase:")
+        print("(Any UTF-8 characters are valid, but avoid unusual characters you might forget)")
+
+        if confirm_required:
+            passphrase = _verify_passphrase_input()
+        else:
+            passphrase = getpass("Passphrase: ")
+
+        if passphrase:
+            break
+        # An empty entry is also what a paste that never arrived looks like
+        print("ERROR: The passphrase is empty.")
+        use_passphrase = confirm("Do you want to use a BIP39 passphrase?")
 
     if not use_passphrase:
         return ""
-
-    print()
-    print("Enter your BIP39 passphrase:")
-    print("(Any UTF-8 characters are valid, but avoid unusual characters you might forget)")
-
-    if confirm_required:
-        passphrase = _verify_passphrase_input()
-    else:
-        passphrase = getpass("Passphrase: ")
 
     if len(passphrase) > MAX_PASSPHRASE_LENGTH:
         print("ERROR: Passphrase must be at most 100 characters. Please try again.")
@@ -252,6 +271,8 @@ def get_bip39_passphrase(confirm_required: bool = True) -> str:
 def _verify_passphrase_input() -> str:
     while True:
         passphrase = getpass("Passphrase: ")
+        if not passphrase:
+            return passphrase
         if len(passphrase) > MAX_PASSPHRASE_LENGTH:
             print("ERROR: Passphrase must be at most 100 characters. Please try again.")
             print()

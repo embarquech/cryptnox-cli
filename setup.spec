@@ -2,11 +2,7 @@
 
 import os
 import sys
-from PyInstaller.utils.hooks import collect_all
-
-# Find lazy_import VERSION file
-import lazy_import
-lazy_import_version = os.path.join(os.path.dirname(lazy_import.__file__), 'VERSION')
+from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
 
 # Collect all submodules, data files, and binaries from cryptnox_sdk_py
 sdk_datas, sdk_binaries, sdk_hiddenimports = collect_all('cryptnox_sdk_py')
@@ -18,12 +14,12 @@ a = Analysis(
     datas=[
         # Only include non-Python data files
         ('cryptnox_cli\\contract_abi\\*.json', 'cryptnox_cli\\contract_abi'),
-        ('cryptnox_cli\\lib\\cryptos\\english.txt', 'cryptnox_cli\\lib\\cryptos'),
-        (lazy_import_version, 'lazy_import')
-    ] + sdk_datas,
-    hiddenimports=sdk_hiddenimports + [
-        'lazy_import',
-        'six',
+        ('cryptnox_cli\\lib\\cryptos\\english.txt', 'cryptnox_cli\\lib\\cryptos')
+    ] + sdk_datas
+      # py_ecc reads its version from its metadata; hooks-contrib before 2026.8 has no hook for it
+      + copy_metadata('py_ecc'),
+    # pyunormalize 18 loads its tables by computed name, so the analysis does not see them
+    hiddenimports=sdk_hiddenimports + collect_submodules('pyunormalize') + [
         'winsdk',
         'winsdk.windows',
         'winsdk.windows.security.credentials',
@@ -32,7 +28,6 @@ a = Analysis(
         'smartcard',
         'multiprocessing',
         'tabulate',
-        'coincurve',
         'eth_keys',
         'requests',
         'urllib3',
@@ -49,6 +44,7 @@ a = Analysis(
         'cryptnox_cli.command.info',
         'cryptnox_cli.command.initialize',
         'cryptnox_cli.command.seed',
+        'cryptnox_cli.command.solana',
         'cryptnox_cli.command.cards',
         'cryptnox_cli.command.server',
         'cryptnox_cli.command.reset',
@@ -113,7 +109,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='CryptnoxCLI-1.0.5',
+    name='CryptnoxCLI-1.1.0',
     icon='cryptnox.ico',
     debug=False,
     bootloader_ignore_signals=False,
@@ -129,3 +125,9 @@ exe = EXE(
     entitlements_file=None,
     onefile=False,
 )
+
+# The installer ships the licenses of everything frozen into the executable
+sys.path.insert(0, os.path.join(SPECPATH, 'tools'))
+from third_party_licenses import write_licenses  # noqa: E402
+
+write_licenses(os.path.join(DISTPATH, 'THIRD_PARTY_LICENSES.txt'))

@@ -9,42 +9,7 @@ from typing import List, Dict
 import cryptnox_sdk_py
 
 from .. import user_keys
-
-
-def _getpass(prompt='Password: ', mask='*'):
-    """
-    Cross-platform getpass that raises KeyboardInterrupt on Ctrl+C.
-    On Windows, getch() returns 0x03 for Ctrl+C in raw mode,
-    so we catch it directly without polling.
-    """
-    import sys
-    if sys.platform == 'win32':
-        from msvcrt import getch  # pylint: disable=import-error  # Windows-only
-        entered = []
-        sys.stdout.write(prompt)
-        sys.stdout.flush()
-        while True:
-            key = ord(getch())
-            if key == 3:  # Ctrl+C
-                sys.stdout.write('\n')
-                sys.stdout.flush()
-                raise KeyboardInterrupt
-            elif key == 13:  # Enter
-                sys.stdout.write('\n')
-                sys.stdout.flush()
-                return ''.join(entered)
-            elif key in (8, 127):  # Backspace/Del
-                if entered:
-                    sys.stdout.write('\b \b')
-                    sys.stdout.flush()
-                    entered.pop()
-            elif 32 <= key <= 126:  # Printable ASCII
-                entered.append(chr(key))
-                sys.stdout.write(mask)
-                sys.stdout.flush()
-    else:
-        from stdiomask import getpass
-        return getpass(prompt, mask)
+from .masked_input import getpass
 
 
 class ExitException(Exception):
@@ -95,7 +60,7 @@ def _secret_with_exit(text, required=True):
     """
     while True:
         try:
-            value = _getpass(text).strip()
+            value = getpass(text).strip()
         except KeyboardInterrupt:
             raise ExitException()
         if required and not value:
@@ -197,7 +162,14 @@ def check_pin_code(card, text: str = "Cryptnox PIN code: ") -> str:
         if easy_mode:
             print(f"Card is in {EASY_MODE_TEXT}. Using easy mode PIN automatically.")
             pin_code = EASY_MODE_PIN
-            authorized = True
+            # Commands after this one rely on the card having verified the PIN
+            try:
+                authorized = _check_pin_code(card, pin_code, handle_exception=False)
+            except cryptnox_sdk_py.exceptions.PinException:
+                print(f"{EASY_MODE_TEXT} PIN doesn't work. Try other PIN code.\n")
+                easy_mode = False
+                had_wrong_pin = True
+                print("Press Ctrl+C to cancel.")
         else:
             try:
                 retries = card.verify_pin(None)
