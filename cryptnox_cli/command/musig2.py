@@ -122,6 +122,10 @@ class Musig2(Command):
             connection.disconnect()
             raise cryptnox_sdk_py.exceptions.CryptnoxException(
                 "MuSig2 is only supported on Cryptnox Basic G2 cards.")
+        if not card.applet_version or card.applet_version[0] < 2:
+            connection.disconnect()
+            raise cryptnox_sdk_py.exceptions.CryptnoxException(
+                "This card cannot do MuSig2 (requires applet v2.0 or later).")
 
         # Ensure the card is initialised, has a seed and is authenticated.
         card.check_init()
