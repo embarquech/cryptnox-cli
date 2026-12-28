@@ -2,11 +2,12 @@
 """
 Module for application that behaves as command line interface
 """
+import re
 import shutil
 import socket
 import sys
 from pathlib import Path
-from typing import List
+from typing import Callable, List, Optional
 
 import argparse
 import cryptnox_sdk_py
@@ -35,15 +36,50 @@ except ImportError:
     )
 
 
-def multiline_input(prompt: str = "") -> str:
+def split_message_command(line: str, subcommand: List[str]) -> Optional[List[str]]:
+    """
+    Split a "btc sign" or "btc verify" line, keeping the text exactly as it was typed.
+
+    Quotes around the text are optional and an apostrophe has no special meaning.
+
+    :param str line: Line entered by the user
+    :param List[str] subcommand: Subcommand the interactive mode is currently in
+    :return: Arguments for the parser, None if the line is something else
+    """
+    prefix = r"" if subcommand == [enums.Command.BTC.value] else rf"{enums.Command.BTC.value}\s+"
+    match = re.fullmatch(rf"\s*{prefix}(sign|verify\s+\S+\s+\S+)\s+(\S.*?)\s*", line)
+    if not match or match.group(2) == "help":
+        return None
+
+    text = match.group(2)
+    if len(text) > 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1]
+
+    return [enums.Command.BTC.value, *match.group(1).split(), "--", text]
+
+
+def accepts_multiline(line: str, subcommand: List[str]) -> bool:
+    """
+    Tell if an open quote continues the command on the next line.
+
+    Only contract commands do, for pasting an ABI. Any other command runs on Enter.
+    """
+    return (subcommand + line.split())[:2] == [enums.Command.ETH.value, "contract"]
+
+
+def multiline_input(prompt: str = "", is_multiline: Callable[[str], bool] = lambda line: True) -> str:
     """
     Function for handling user input that can span multiple lines.
 
     :param str prompt: Prompt to show to the user
+    :param is_multiline: Tells if an open quote continues the line on the next one
     :return: User input
     :rtype: str
     """
     line = input(prompt)
+    if not is_multiline(line):
+        return line
+
     quote_position = list(filter((-1).__ne__, [line.find('"'), line.find("'")]))
     if not quote_position:
         return line
@@ -285,16 +321,19 @@ class InteractiveCli:
 
     def _process_command(self):
         to_always_run = ["list"]
-        command_to_execute = multiline_input(self._prompt)
-        execute = command_to_execute.strip().split()
+        command_to_execute = multiline_input(
+            self._prompt, lambda line: accepts_multiline(line, self.subcommand))
+        message_command = split_message_command(command_to_execute, self.subcommand)
+        execute = message_command or command_to_execute.strip().split()
 
-        for command in execute:
-            if command in ["version", "help"]:
-                execute[execute.index(command)] = f" {command}"
+        if not message_command:
+            for command in execute:
+                if command in ["version", "help"]:
+                    execute[execute.index(command)] = f" {command}"
 
         if self.subcommand:
             try:
-                if execute[0] not in ["use", "exit", "back"]:
+                if not message_command and execute[0] not in ["use", "exit", "back"]:
                     execute[0:0] = self.subcommand
             except LookupError:
                 # Empty command; nothing to prepend, ignore
@@ -383,6 +422,12 @@ class InteractiveCli:
             from command import factory
         except ImportError:
             from .command import factory
+
+        if args.command == enums.Command.BTC.value and args.action == "verify":
+            # No card needed
+            factory.command(args, self._cards).execute()
+            print("\n")
+            return
 
         to_always_run = [] or to_always_run
         always_run = args.command in to_always_run

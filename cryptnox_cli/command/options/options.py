@@ -101,6 +101,18 @@ def _btc_options(subparsers, interactive_mode):
     action_sub_parser = btc_sub_parser.add_subparsers(dest="action", required=True)
 
     add_send(action_sub_parser)
+    sign_sub_parser = action_sub_parser.add_parser(
+        "sign", help="Sign a text to prove the ownership of the Bitcoin address",
+        description="Sign a text to prove the ownership of the Bitcoin address. The standard prefix "
+                    "'Bitcoin Signed Message' is added automatically, don't type it.")
+    sign_sub_parser.add_argument("message", nargs="*",
+                                 help="Text to sign, asked for if not given")
+    verify_sub_parser = action_sub_parser.add_parser(
+        "verify", help="Verify a signed text, no card needed")
+    verify_sub_parser.add_argument("address", help="Bitcoin address of the signer")
+    verify_sub_parser.add_argument("signature", help="Signature given by the sign command")
+    verify_sub_parser.add_argument("message", nargs="*",
+                                   help="Text that was signed, asked for if not given")
     add_config_sub_parser(action_sub_parser, "Bitcoin")
 
 

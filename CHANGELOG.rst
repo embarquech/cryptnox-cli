@@ -15,6 +15,8 @@ Added
 - ``NOTICES.md`` and the license texts of code from other projects are included in the package; the Windows installer installs them together with the licenses of the bundled Python packages
 - ``seed recover`` explains, before the passphrase prompt, how to enter the passphrase of a wallet set up on Windows with version 1.0.5 or earlier; the documentation has the details
 - A release tag such as ``ver1.1.0`` pushed to the repository builds the package and publishes it to PyPI from CI; the tag has to point to a commit on ``main`` and match the package version
+- ``btc sign`` signs a text with the Bitcoin key of the card, to prove the ownership of the address, and ``btc verify`` checks such a signature without a card
+- ``info`` prints the Bitcoin public key
 
 Changed
 ^^^^^^^
@@ -24,6 +26,7 @@ Changed
 - The unused ``argparse``, ``colander`` and ``pytz`` dependencies are removed; ``eth-account``, ``eth-utils`` and ``hexbytes``, which the Ethereum code imports, are declared directly
 - Dependencies with security advisories reported by Dependabot are updated
 - The pinned versions of aiohttp, certifi, cryptography and urllib3 are updated to releases with security fixes
+- Interactive mode: Enter always runs the command, an open quote or an apostrophe no longer waits for more lines, except in ``eth contract``, where an ABI can be pasted
 
 Fixed
 ^^^^^
@@ -55,6 +58,7 @@ Fixed
   ``bytearray`` made the CLI fail on ``main``.
 - ``wipe_code`` status prints ``Wipe code: set (inactive)`` when PIN
   authentication is off, matching ``printable_flags``.
+- ``info``, ``btc send`` and ``eth send`` use the key of a card that holds a single private key, such as one imported from a WIF; ``info`` used to report "Bad derivation type"
 
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------

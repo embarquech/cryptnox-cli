@@ -86,10 +86,14 @@ Display default accounts information for the card.
    cryptnox info
 
 Shows:
-  - Card serial number and type
-  - Ethereum and Bitcoin addresses
-  - Public keys
-  - Derivation information
+  - Card serial number
+  - Bitcoin, Ethereum, XRP, BNB and Solana addresses with their balances
+  - Bitcoin public key
+
+**Single private key:** a card can hold one private key instead of a seed, for example a key
+imported from a WIF. No other key can be derived from it, so all the addresses are made from
+that key, and Solana, which needs an Ed25519 key, is not shown. Early 2.0 applets refuse to
+sign with such a key.
 
 cert
 ^^^^
@@ -270,6 +274,31 @@ Send Bitcoin to an address.
 .. code-block:: bash
 
    cryptnox btc send 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 0.001 -n mainnet -f 10
+
+btc sign
+^^^^^^^^
+
+Sign a text with the Bitcoin key of the card, to prove the ownership of the address.
+The result is a standard Bitcoin signed message that other wallets can verify with the
+address, the text and the signature. The standard prefix ``Bitcoin Signed Message`` is added
+automatically when signing and verifying, it must not be typed.
+
+.. code-block:: bash
+
+   cryptnox btc sign "MESSAGE"
+
+The text is asked for if it is not given. In interactive mode the quotes are optional:
+everything after ``btc sign`` is signed as it was typed.
+
+btc verify
+^^^^^^^^^^
+
+Verify a signed text. No card is needed, so anyone can check a signature. The address has to
+be a legacy one (``1...``), as given by ``btc sign``.
+
+.. code-block:: bash
+
+   cryptnox btc verify ADDRESS SIGNATURE "MESSAGE"
 
 btc config
 ^^^^^^^^^^
@@ -520,6 +549,28 @@ In interactive mode, you can:
   - Use ``use`` command to switch between multiple cards
   - Use ``exit`` to quit
 
+Press Enter to run a command. Only ``eth contract`` accepts several lines: put the ABI between
+single quotes, and the command runs once the quote is closed. For example, to add a contract
+with the alias ``usdt``:
+
+.. code-block:: text
+
+   > eth contract add usdt 0xdAC17F958D2ee523a2206206994597C13D831ec7 '[
+     {
+       "name": "balanceOf",
+       "type": "function",
+       "stateMutability": "view",
+       "inputs": [{"name": "who", "type": "address"}],
+       "outputs": [{"name": "", "type": "uint256"}]
+     }
+   ]'
+
+For a standard token, the ERC number is enough and fits on one line:
+
+.. code-block:: text
+
+   > eth contract add usdt 0xdAC17F958D2ee523a2206206994597C13D831ec7 20
+
 **Example Session:**
 
 .. code-block:: text
@@ -532,6 +583,9 @@ In interactive mode, you can:
    
    > info
    [Shows card information]
+
+   > btc sign Hello, it's me
+   [Shows the address, the prefix, the message and the signature]
    
    > exit
 
@@ -643,6 +697,12 @@ Examples
 .. code-block:: bash
 
    cryptnox btc send 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa 0.001 -n testnet
+
+**Prove the ownership of the Bitcoin address:**
+
+.. code-block:: bash
+
+   cryptnox btc sign "Hello, it's me"
 
 **Send Ethereum:**
 
