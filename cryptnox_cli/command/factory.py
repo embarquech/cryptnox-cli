@@ -27,7 +27,8 @@ def command(data: Namespace, cards: CardManager = None) -> Command:
         'btc', 'card_configuration', 'change_pin', 'change_puk', 'config',
         'eth', 'history', 'info', 'initialize', 'seed', 'solana', 'cards', 'server',
         'reset', 'unlock_pin', 'user_key', 'transfer', 'get_xpub',
-        'get_clearpubkey', 'decrypt', 'manufacturer_certificate', 'musig2'
+        'get_clearpubkey', 'decrypt', 'manufacturer_certificate', 'wipe_code',
+        'musig2'
     ]
 
     for module_name in command_modules:

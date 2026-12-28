@@ -57,6 +57,7 @@ def add(parser, interactive: bool = False):
     _initialize_options(subparsers, interactive)
     _seed_options(subparsers, interactive)
     _reset_options(subparsers, interactive)
+    _wipe_code_options(subparsers, interactive)
 
     _server_options(subparsers, interactive)
     _xpub_options(subparsers, interactive)
@@ -229,6 +230,14 @@ def _server_options(subparsers, _: bool):
 
 def _reset_options(subparsers, _: bool):
     subparsers.add_parser(enums.Command.RESET.value, help="Reset card")
+
+
+def _wipe_code_options(subparsers, _: bool):
+    sub_parser = subparsers.add_parser(enums.Command.WIPE_CODE.value,
+                                       help="Show, set or remove the wipe code (erases the card "
+                                            "when entered at a PIN prompt)")
+    sub_parser.add_argument("action", nargs="?", choices=["status", "set", "remove"],
+                            default="status", help="Default: status")
 
 
 def _seed_options(subparsers, interactive_mode):

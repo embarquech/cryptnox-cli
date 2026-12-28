@@ -246,6 +246,8 @@ class CardManager:
             flags.append("pin auth")
         if card.pinless_enabled:
             flags.append("pinless")
+        if getattr(card, "wipe_code_enabled", False):
+            flags.append("wipe code" if card.pin_authentication else "wipe code (inactive)")
         if card.extended_public_key:
             flags.append("extended public key")
 
