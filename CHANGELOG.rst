@@ -12,6 +12,8 @@ Fixed
   ``get_xpub`` still use PIV / Windows Hello.
 - ``--pin`` accepts only ASCII digits 0-9. Unicode digits previously passed
   validation and then crashed when encoded as ASCII.
+- ``verify_pin`` is called with ``str``, matching the published SDK. A
+  ``bytearray`` made the CLI fail on ``main``.
 
 `1.0.5 <https://github.com/Cryptnox-Software/cryptnox-cli/compare/ver1.0.4...ver1.0.5>`_
 ------------------------------------------------------------------------------------------------

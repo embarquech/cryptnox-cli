@@ -128,6 +128,7 @@ def main() -> int:
     parser = get_parser()
 
     args = parser.parse_args()
+    options.warn_if_pin_on_cmdline(args)
 
     try:
         return execute(args)
