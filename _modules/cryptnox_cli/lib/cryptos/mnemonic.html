@@ -5,21 +5,41 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cryptnox_cli.lib.cryptos.mnemonic &mdash; cryptnox-cli 1.0.5 documentation</title>
+  <title>cryptnox_cli.lib.cryptos.mnemonic &mdash; cryptnox-cli 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=0912efa5" />
 
   
+    <link rel="canonical" href="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/mnemonic.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=d55fa986"></script>
+      <script src="../../../../_static/documentation_options.js?v=fc837d61"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/custom.js?v=f0d783cb"></script>
     <script src="../../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../../search.html" /> 
+    <link rel="search" title="Search" href="../../../../search.html" />
+ 
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/mnemonic.html" />
+<meta property="og:title" content="cryptnox_cli.lib.cryptos.mnemonic | Cryptnox Docs" />
+<meta property="og:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta property="og:site_name" content="Cryptnox Docs" />
+<meta property="og:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Cryptnox Technical Documentation" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@CryptnoxTech" />
+<meta name="twitter:title" content="cryptnox_cli.lib.cryptos.mnemonic | Cryptnox Docs" />
+<meta name="twitter:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta name="twitter:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta name="twitter:image:alt" content="Cryptnox Technical Documentation" />
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -80,10 +100,15 @@
 <span class="sd">"""</span>
 <span class="sd">Mnemonic phrase generation and seed handling (BIP39-style operations).</span>
 
-<span class="sd">This module is based on code from pybtctools:</span>
-<span class="sd">https://github.com/danvergara/pybtctools/blob/master/bitcoin/mnemonic.py</span>
+<span class="sd">This module is based on code from pybitcointools</span>
+<span class="sd">(https://github.com/primal100/pybitcointools, cryptos/mnemonic.py) and from</span>
+<span class="sd">pybtctools (https://pypi.org/project/pybtctools/, bitcoin/mnemonic.py), both of</span>
+<span class="sd">which include code from Electrum. See NOTICES.md.</span>
 <span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">binascii</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span>
 
@@ -91,7 +116,16 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.pbkdf2</span><span class="w"> </span><span class="kn">import</span> <span class="n">PBKDF2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.specials</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.wallet_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_new_seed</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'wordlist_english'</span><span class="p">,</span> <span class="s1">'ELECTRUM_VERSION'</span><span class="p">,</span> <span class="s1">'PROTOCOL_VERSION'</span><span class="p">,</span> <span class="s1">'SEED_PREFIX'</span><span class="p">,</span> <span class="s1">'SEED_PREFIX_2FA'</span><span class="p">,</span>
+    <span class="s1">'SEED_PREFIX_SW'</span><span class="p">,</span> <span class="s1">'whitespace'</span><span class="p">,</span> <span class="s1">'CJK_INTERVALS'</span><span class="p">,</span> <span class="s1">'is_CJK'</span><span class="p">,</span> <span class="s1">'normalize_text'</span><span class="p">,</span> <span class="s1">'eint_to_bytes'</span><span class="p">,</span>
+    <span class="s1">'mnemonic_int_to_words'</span><span class="p">,</span> <span class="s1">'entropy_cs'</span><span class="p">,</span> <span class="s1">'entropy_to_words'</span><span class="p">,</span> <span class="s1">'words_bisect'</span><span class="p">,</span> <span class="s1">'words_split'</span><span class="p">,</span>
+    <span class="s1">'words_to_mnemonic_int'</span><span class="p">,</span> <span class="s1">'words_verify'</span><span class="p">,</span> <span class="s1">'bip39_normalize_passphrase'</span><span class="p">,</span>
+    <span class="s1">'bip39_is_checksum_valid'</span><span class="p">,</span> <span class="s1">'mnemonic_to_seed'</span><span class="p">,</span> <span class="s1">'bip39_mnemonic_to_seed'</span><span class="p">,</span>
+    <span class="s1">'electrum_mnemonic_to_seed'</span><span class="p">,</span> <span class="s1">'is_old_seed'</span><span class="p">,</span> <span class="s1">'is_new_seed'</span><span class="p">,</span> <span class="s1">'seed_prefix'</span><span class="p">,</span> <span class="s1">'seed_type'</span><span class="p">,</span> <span class="s1">'is_seed'</span><span class="p">,</span>
+    <span class="s1">'words_mine'</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)),</span> <span class="s1">'english.txt'</span><span class="p">),</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">_wordlist_file</span><span class="p">:</span>
     <span class="n">wordlist_english</span> <span class="o">=</span> <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_wordlist_file</span><span class="p">]</span>
@@ -354,6 +388,15 @@
     <span class="k">elif</span> <span class="n">seed_type</span> <span class="o">==</span> <span class="s1">'2fa'</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">SEED_PREFIX_2FA</span>
     <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="is_new_seed">
+<a class="viewcode-back" href="../../../../cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.is_new_seed">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_new_seed</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="n">SEED_PREFIX</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">normalize_text</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">safe_hexlify</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Seed version"</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf8'</span><span class="p">),</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha512</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span></div>
 
 
 

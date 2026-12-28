@@ -5,21 +5,41 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cryptnox_cli.lib.cryptos.transaction &mdash; cryptnox-cli 1.0.5 documentation</title>
+  <title>cryptnox_cli.lib.cryptos.transaction &mdash; cryptnox-cli 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=0912efa5" />
 
   
+    <link rel="canonical" href="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/transaction.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=d55fa986"></script>
+      <script src="../../../../_static/documentation_options.js?v=fc837d61"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/custom.js?v=f0d783cb"></script>
     <script src="../../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../../search.html" /> 
+    <link rel="search" title="Search" href="../../../../search.html" />
+ 
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/transaction.html" />
+<meta property="og:title" content="cryptnox_cli.lib.cryptos.transaction | Cryptnox Docs" />
+<meta property="og:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta property="og:site_name" content="Cryptnox Docs" />
+<meta property="og:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Cryptnox Technical Documentation" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@CryptnoxTech" />
+<meta name="twitter:title" content="cryptnox_cli.lib.cryptos.transaction | Cryptnox Docs" />
+<meta name="twitter:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta name="twitter:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta name="twitter:image:alt" content="Cryptnox Technical Documentation" />
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -82,8 +102,22 @@
 <span class="sd">"""</span>
 <span class="c1">#!/usr/bin/python</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">binascii</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.specials</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.main</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ripemd</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_python2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">_functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'json_is_base'</span><span class="p">,</span> <span class="s1">'json_changebase'</span><span class="p">,</span> <span class="s1">'SIGHASH_ALL'</span><span class="p">,</span> <span class="s1">'SIGHASH_NONE'</span><span class="p">,</span> <span class="s1">'SIGHASH_SINGLE'</span><span class="p">,</span>
+    <span class="s1">'SIGHASH_ANYONECANPAY'</span><span class="p">,</span> <span class="s1">'SIGHASH_FORKID'</span><span class="p">,</span> <span class="s1">'encode_1_byte'</span><span class="p">,</span> <span class="s1">'encode_4_bytes'</span><span class="p">,</span> <span class="s1">'encode_8_bytes'</span><span class="p">,</span>
+    <span class="s1">'list_to_bytes'</span><span class="p">,</span> <span class="s1">'dbl_sha256_list'</span><span class="p">,</span> <span class="s1">'is_segwit'</span><span class="p">,</span> <span class="s1">'deserialize'</span><span class="p">,</span> <span class="s1">'serialize'</span><span class="p">,</span> <span class="s1">'uahf_digest'</span><span class="p">,</span>
+    <span class="s1">'signature_form'</span><span class="p">,</span> <span class="s1">'der_encode_sig'</span><span class="p">,</span> <span class="s1">'der_decode_sig'</span><span class="p">,</span> <span class="s1">'is_bip66'</span><span class="p">,</span> <span class="s1">'txhash'</span><span class="p">,</span> <span class="s1">'public_txhash'</span><span class="p">,</span>
+    <span class="s1">'bin_txhash'</span><span class="p">,</span> <span class="s1">'ecdsa_tx_sign'</span><span class="p">,</span> <span class="s1">'ecdsa_tx_verify'</span><span class="p">,</span> <span class="s1">'ecdsa_tx_recover'</span><span class="p">,</span> <span class="s1">'mk_pubkey_script'</span><span class="p">,</span>
+    <span class="s1">'mk_scripthash_script'</span><span class="p">,</span> <span class="s1">'output_script_to_address'</span><span class="p">,</span> <span class="s1">'mk_p2w_scripthash_script'</span><span class="p">,</span>
+    <span class="s1">'mk_p2wpkh_redeemscript'</span><span class="p">,</span> <span class="s1">'mk_p2wpkh_script'</span><span class="p">,</span> <span class="s1">'mk_p2wpkh_scriptcode'</span><span class="p">,</span> <span class="s1">'p2wpkh_nested_script'</span><span class="p">,</span>
+    <span class="s1">'deserialize_script'</span><span class="p">,</span> <span class="s1">'serialize_script_unit'</span><span class="p">,</span> <span class="s1">'serialize_script'</span><span class="p">,</span> <span class="s1">'mk_multisig_script'</span><span class="p">,</span>
+    <span class="s1">'verify_tx_input'</span><span class="p">,</span> <span class="s1">'multisign'</span><span class="p">,</span> <span class="s1">'apply_multisignatures'</span><span class="p">,</span> <span class="s1">'is_inp'</span><span class="p">,</span> <span class="s1">'select'</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="c1">### Hex to bin converter and vice versa for objects</span>
 

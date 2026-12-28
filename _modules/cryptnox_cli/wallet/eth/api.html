@@ -5,21 +5,41 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cryptnox_cli.wallet.eth.api &mdash; cryptnox-cli 1.0.5 documentation</title>
+  <title>cryptnox_cli.wallet.eth.api &mdash; cryptnox-cli 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=0912efa5" />
 
   
+    <link rel="canonical" href="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/wallet/eth/api.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=d55fa986"></script>
+      <script src="../../../../_static/documentation_options.js?v=fc837d61"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/custom.js?v=f0d783cb"></script>
     <script src="../../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../../search.html" /> 
+    <link rel="search" title="Search" href="../../../../search.html" />
+ 
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/wallet/eth/api.html" />
+<meta property="og:title" content="cryptnox_cli.wallet.eth.api | Cryptnox Docs" />
+<meta property="og:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta property="og:site_name" content="Cryptnox Docs" />
+<meta property="og:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Cryptnox Technical Documentation" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@CryptnoxTech" />
+<meta name="twitter:title" content="cryptnox_cli.wallet.eth.api | Cryptnox Docs" />
+<meta name="twitter:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta name="twitter:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta name="twitter:image:alt" content="Cryptnox Technical Documentation" />
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -81,21 +101,16 @@
 <span class="sd">"""</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Any</span><span class="p">,</span>
-    <span class="n">Dict</span><span class="p">,</span> <span class="n">Union</span>
+    <span class="n">Dict</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Union</span>
 <span class="p">)</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">ecdsa</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cryptnox_sdk_py</span><span class="w"> </span><span class="kn">import</span> <span class="n">Derivation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">eth_account._utils.legacy_transactions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">encode_transaction</span><span class="p">,</span>
-    <span class="n">serializable_unsigned_transaction_from_dict</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">eth_utils.curried</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hexbytes</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexBytes</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">endpoint</span> <span class="k">as</span> <span class="n">ep</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">validators</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
 
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">cryptos</span>
@@ -108,6 +123,8 @@
 <div class="viewcode-block" id="address">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.address">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">address</span><span class="p">(</span><span class="n">public_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">eth_utils.curried</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak</span>
+
     <span class="k">return</span> <span class="n">keccak</span><span class="p">(</span><span class="n">hexstr</span><span class="o">=</span><span class="p">(</span><span class="s2">"0x"</span> <span class="o">+</span> <span class="n">public_key</span><span class="p">[</span><span class="mi">2</span><span class="p">:]))[</span><span class="o">-</span><span class="mi">20</span><span class="p">:]</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span></div>
 
 
@@ -115,6 +132,8 @@
 <div class="viewcode-block" id="checksum_address">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.checksum_address">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">checksum_address</span><span class="p">(</span><span class="n">public_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
+
     <span class="k">return</span> <span class="n">Web3</span><span class="o">.</span><span class="n">to_checksum_address</span><span class="p">(</span><span class="n">address</span><span class="p">(</span><span class="n">public_key</span><span class="p">))</span></div>
 
 
@@ -155,12 +174,16 @@
 <div class="viewcode-block" id="Api.get_transaction_count">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.Api.get_transaction_count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_transaction_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">address</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">blocks</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
+
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_web3</span><span class="o">.</span><span class="n">eth</span><span class="o">.</span><span class="n">get_transaction_count</span><span class="p">(</span><span class="n">Web3</span><span class="o">.</span><span class="n">to_checksum_address</span><span class="p">(</span><span class="n">address</span><span class="p">),</span> <span class="n">blocks</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Api.get_balance">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.Api.get_balance">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_balance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">address</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
+
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_web3</span><span class="o">.</span><span class="n">eth</span><span class="o">.</span><span class="n">get_balance</span><span class="p">(</span><span class="n">Web3</span><span class="o">.</span><span class="n">to_checksum_address</span><span class="p">(</span><span class="n">address</span><span class="p">))</span></div>
 
 
@@ -175,6 +198,12 @@
 <div class="viewcode-block" id="Api.transaction_hash">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.Api.transaction_hash">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">transaction_hash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">transaction</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">vrs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">eth_account._utils.legacy_transactions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+            <span class="n">encode_transaction</span><span class="p">,</span>
+            <span class="n">serializable_unsigned_transaction_from_dict</span>
+        <span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">eth_utils.curried</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak</span>
+
         <span class="k">try</span><span class="p">:</span>
             <span class="k">del</span> <span class="n">transaction</span><span class="p">[</span><span class="s2">"maxFeePerGas"</span><span class="p">]</span>
             <span class="k">del</span> <span class="n">transaction</span><span class="p">[</span><span class="s2">"maxPriorityFeePerGas"</span><span class="p">]</span>
@@ -189,6 +218,12 @@
 <div class="viewcode-block" id="Api.push">
 <a class="viewcode-back" href="../../../../cryptnox_cli.wallet.eth.html#cryptnox_cli.wallet.eth.api.Api.push">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">transaction</span><span class="p">,</span> <span class="n">signature</span><span class="p">,</span> <span class="n">public_key</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">eth_account._utils.legacy_transactions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+            <span class="n">encode_transaction</span><span class="p">,</span>
+            <span class="n">serializable_unsigned_transaction_from_dict</span>
+        <span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">hexbytes</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexBytes</span>
+
         <span class="n">unsigned_transaction</span> <span class="o">=</span> <span class="n">serializable_unsigned_transaction_from_dict</span><span class="p">(</span><span class="n">transaction</span><span class="p">)</span>
         <span class="n">var_v</span><span class="p">,</span> <span class="n">var_r</span><span class="p">,</span> <span class="n">var_s</span> <span class="o">=</span> <span class="n">Api</span><span class="o">.</span><span class="n">_decode_vrs</span><span class="p">(</span><span class="n">signature</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_chain_id</span><span class="p">,</span>
                                               <span class="bp">self</span><span class="o">.</span><span class="n">transaction_hash</span><span class="p">(</span><span class="n">transaction</span><span class="p">),</span>
@@ -214,17 +249,11 @@
 <span class="sd">        :param q_pub: Wallets q_pub</span>
 <span class="sd">        :return: Tuple containing v, r, s values</span>
 <span class="sd">        """</span>
-        <span class="n">curve</span> <span class="o">=</span> <span class="n">ecdsa</span><span class="o">.</span><span class="n">curves</span><span class="o">.</span><span class="n">SECP256k1</span>
-        <span class="n">signature_decode</span> <span class="o">=</span> <span class="n">ecdsa</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">sigdecode_der</span>
-        <span class="n">generator</span> <span class="o">=</span> <span class="n">curve</span><span class="o">.</span><span class="n">generator</span>
-        <span class="n">var_r</span><span class="p">,</span> <span class="n">var_s</span> <span class="o">=</span> <span class="n">signature_decode</span><span class="p">(</span><span class="n">signature_der</span><span class="p">,</span> <span class="n">generator</span><span class="o">.</span><span class="n">order</span><span class="p">())</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">var_r</span><span class="p">,</span> <span class="n">var_s</span> <span class="o">=</span> <span class="n">cryptos</span><span class="o">.</span><span class="n">der_decode_sig</span><span class="p">(</span><span class="n">signature_der</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
 
-        <span class="c1"># Parity recovery</span>
-        <span class="n">var_q</span> <span class="o">=</span> <span class="n">ecdsa</span><span class="o">.</span><span class="n">keys</span><span class="o">.</span><span class="n">VerifyingKey</span><span class="o">.</span><span class="n">from_public_key_recovery_with_digest</span><span class="p">(</span>
-            <span class="n">signature_der</span><span class="p">,</span> <span class="n">transaction</span><span class="p">,</span> <span class="n">curve</span><span class="p">,</span> <span class="n">sigdecode</span><span class="o">=</span><span class="n">signature_decode</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
-
+        <span class="c1"># Parity recovery; 28 is recovery id 1 in the 27-based encoding cryptos uses</span>
         <span class="n">i</span> <span class="o">=</span> <span class="mi">35</span>
-        <span class="k">if</span> <span class="n">var_q</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="s2">"uncompressed"</span><span class="p">)</span> <span class="o">==</span> <span class="n">cryptos</span><span class="o">.</span><span class="n">encode_pubkey</span><span class="p">(</span><span class="n">q_pub</span><span class="p">,</span> <span class="s2">"bin"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">cryptos</span><span class="o">.</span><span class="n">ecdsa_raw_recover</span><span class="p">(</span><span class="n">transaction</span><span class="p">,</span> <span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="n">var_r</span><span class="p">,</span> <span class="n">var_s</span><span class="p">))</span> <span class="o">==</span> <span class="n">q_pub</span><span class="p">:</span>
             <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
 
         <span class="n">var_v</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">chain_id</span> <span class="o">+</span> <span class="n">i</span>
@@ -236,7 +265,9 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">endpoint</span><span class="o">.</span><span class="n">provider</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_web3</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Web3</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_web3</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Web3"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">web3</span><span class="w"> </span><span class="kn">import</span> <span class="n">Web3</span>
+
         <span class="k">return</span> <span class="n">Web3</span><span class="p">(</span><span class="n">Web3</span><span class="o">.</span><span class="n">HTTPProvider</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_provider</span><span class="p">))</span></div>
 
 

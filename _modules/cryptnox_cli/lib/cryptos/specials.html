@@ -5,21 +5,41 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cryptnox_cli.lib.cryptos.specials &mdash; cryptnox-cli 1.0.5 documentation</title>
+  <title>cryptnox_cli.lib.cryptos.specials &mdash; cryptnox-cli 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=0912efa5" />
 
   
+    <link rel="canonical" href="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/specials.html" />
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=d55fa986"></script>
+      <script src="../../../../_static/documentation_options.js?v=fc837d61"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/custom.js?v=f0d783cb"></script>
     <script src="../../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../../search.html" /> 
+    <link rel="search" title="Search" href="../../../../search.html" />
+ 
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docs.cryptnox.com/cryptnox-cli/_modules/cryptnox_cli/lib/cryptos/specials.html" />
+<meta property="og:title" content="cryptnox_cli.lib.cryptos.specials | Cryptnox Docs" />
+<meta property="og:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta property="og:site_name" content="Cryptnox Docs" />
+<meta property="og:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Cryptnox Technical Documentation" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@CryptnoxTech" />
+<meta name="twitter:title" content="cryptnox_cli.lib.cryptos.specials | Cryptnox Docs" />
+<meta name="twitter:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta name="twitter:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta name="twitter:image:alt" content="Cryptnox Technical Documentation" />
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -82,6 +102,13 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">binascii</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'string_types'</span><span class="p">,</span> <span class="s1">'string_or_bytes_types'</span><span class="p">,</span> <span class="s1">'int_types'</span><span class="p">,</span> <span class="s1">'code_strings'</span><span class="p">,</span> <span class="s1">'bin_dbl_sha256'</span><span class="p">,</span> <span class="s1">'lpad'</span><span class="p">,</span>
+    <span class="s1">'get_code_string'</span><span class="p">,</span> <span class="s1">'changebase'</span><span class="p">,</span> <span class="s1">'bin_to_b58check'</span><span class="p">,</span> <span class="s1">'bytes_to_hex_string'</span><span class="p">,</span> <span class="s1">'safe_from_hex'</span><span class="p">,</span>
+    <span class="s1">'from_int_representation_to_bytes'</span><span class="p">,</span> <span class="s1">'from_int_to_byte'</span><span class="p">,</span> <span class="s1">'from_byte_to_int'</span><span class="p">,</span>
+    <span class="s1">'from_string_to_bytes'</span><span class="p">,</span> <span class="s1">'safe_hexlify'</span><span class="p">,</span> <span class="s1">'encode'</span><span class="p">,</span> <span class="s1">'decode'</span><span class="p">,</span> <span class="s1">'random_string'</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="n">string_types</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">)</span>
 <span class="n">string_or_bytes_types</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span>

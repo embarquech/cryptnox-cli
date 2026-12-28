@@ -6,15 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cryptnox_cli.lib package &mdash; cryptnox-cli 1.0.5 documentation</title>
+  <title>cryptnox_cli.lib package &mdash; cryptnox-cli 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/custom.css?v=0912efa5" />
 
   
+    <link rel="canonical" href="https://docs.cryptnox.com/cryptnox-cli/cryptnox_cli.lib.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=d55fa986"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/custom.js?v=f0d783cb"></script>
@@ -22,7 +23,26 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="cryptnox_cli.lib.cryptos package" href="cryptnox_cli.lib.cryptos.html" />
-    <link rel="prev" title="cryptnox_cli.command.user_keys.piv package" href="cryptnox_cli.command.user_keys.piv.html" /> 
+    <link rel="prev" title="cryptnox_cli.command.user_keys.piv package" href="cryptnox_cli.command.user_keys.piv.html" />
+ 
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docs.cryptnox.com/cryptnox-cli/cryptnox_cli.lib.html" />
+<meta property="og:title" content="cryptnox_cli.lib package | Cryptnox Docs" />
+<meta property="og:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta property="og:site_name" content="Cryptnox Docs" />
+<meta property="og:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Cryptnox Technical Documentation" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@CryptnoxTech" />
+<meta name="twitter:title" content="cryptnox_cli.lib package | Cryptnox Docs" />
+<meta name="twitter:description" content="Cryptnox CLI — installation, supported hardware, command reference, interactive mode, BIP39 passphrase support and examples for managing Cryptnox smart card wallets from the terminal." />
+<meta name="twitter:image" content="https://cryptnox.com/wp-content/uploads/2026/09/cryptnox-documentation-social.jpg" />
+<meta name="twitter:image:alt" content="Cryptnox Technical Documentation" />
+
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -248,6 +268,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_address_list"><code class="docutils literal notranslate"><span class="pre">is_address_list()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.get_private_keys"><code class="docutils literal notranslate"><span class="pre">get_private_keys()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_private_key_list"><code class="docutils literal notranslate"><span class="pre">is_private_key_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_mpk"><code class="docutils literal notranslate"><span class="pre">is_mpk()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_private"><code class="docutils literal notranslate"><span class="pre">is_private()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_master_key"><code class="docutils literal notranslate"><span class="pre">is_master_key()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.keystore.is_private_key"><code class="docutils literal notranslate"><span class="pre">is_private_key()</span></code></a></li>
@@ -355,6 +376,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.bip39_mnemonic_to_seed"><code class="docutils literal notranslate"><span class="pre">bip39_mnemonic_to_seed()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.electrum_mnemonic_to_seed"><code class="docutils literal notranslate"><span class="pre">electrum_mnemonic_to_seed()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.is_old_seed"><code class="docutils literal notranslate"><span class="pre">is_old_seed()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.is_new_seed"><code class="docutils literal notranslate"><span class="pre">is_new_seed()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.seed_prefix"><code class="docutils literal notranslate"><span class="pre">seed_prefix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.seed_type"><code class="docutils literal notranslate"><span class="pre">seed_type()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.mnemonic.is_seed"><code class="docutils literal notranslate"><span class="pre">is_seed()</span></code></a></li>
@@ -421,6 +443,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox-cli-lib-cryptos-specials-module">cryptnox_cli.lib.cryptos.specials module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.specials.string_types"><code class="docutils literal notranslate"><span class="pre">string_types</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.specials.bin_dbl_sha256"><code class="docutils literal notranslate"><span class="pre">bin_dbl_sha256()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.specials.lpad"><code class="docutils literal notranslate"><span class="pre">lpad()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.specials.get_code_string"><code class="docutils literal notranslate"><span class="pre">get_code_string()</span></code></a></li>
@@ -541,7 +564,6 @@
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.DecodeAES"><code class="docutils literal notranslate"><span class="pre">DecodeAES()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.pw_encode"><code class="docutils literal notranslate"><span class="pre">pw_encode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.pw_decode"><code class="docutils literal notranslate"><span class="pre">pw_decode()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.is_new_seed"><code class="docutils literal notranslate"><span class="pre">is_new_seed()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.seed_type"><code class="docutils literal notranslate"><span class="pre">seed_type()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.is_seed"><code class="docutils literal notranslate"><span class="pre">is_seed()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="cryptnox_cli.lib.cryptos.html#cryptnox_cli.lib.cryptos.wallet_utils.inv_dict"><code class="docutils literal notranslate"><span class="pre">inv_dict()</span></code></a></li>
