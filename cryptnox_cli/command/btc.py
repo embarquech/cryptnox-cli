@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .command import Command
 from .helper.config import create_config_method
-from .helper.helper_methods import sign
+from .helper.helper_methods import get_derivation, is_single_key, sign
 from .helper.security import check_pin_code
 
 try:
@@ -48,7 +48,7 @@ class Btc(Command):
         network = self.data.network or config.get("network", "testnet")
 
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]]
+            derivation = get_derivation(card, config["derivation"])
         except KeyError:
             print("Derivation is invalid")
             return
@@ -61,7 +61,8 @@ class Btc(Command):
         wallet = BTCwallet(pubkey, network, endpoint, card)
         print("Sending BTC")
         amount = int(self.data.amount * 10 ** 8)
-        card.derive(path=BTCwallet.PATH)
+        if not is_single_key(card):
+            card.derive(path=BTCwallet.PATH)
 
         if self.data.fees:
             fees = self.data.fees
