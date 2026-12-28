@@ -43,7 +43,7 @@ ckzg==2.1.8
 # which installs cleanly and then fails at import (no secure_pin, no
 # user_key_general_preimage). Drop this line for a plain version pin once the
 # work is upstream and released.
-cryptnox-sdk-py @ git+https://github.com/embarquech/cryptnox-sdk-py@feature/dual_seed_host_entropy
+cryptnox-sdk-py @ git+https://github.com/embarquech/cryptnox-sdk-py@main
 cryptography==50.0.2; python_version >= '3.9'
 cytoolz==1.2.0; implementation_name == 'cpython'
 eth-abi==6.0.0; python_version >= '3.10' and python_version < '4'

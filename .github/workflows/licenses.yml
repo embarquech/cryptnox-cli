@@ -55,8 +55,14 @@ jobs:
           fi
 
       - name: Install the package
+        # The SDK comes from git, before the package: setup.cfg correctly
+        # requires cryptnox-sdk-py>=1.0.6 and PyPI still only has 1.0.5, so
+        # `pip install .` alone cannot resolve. Drop these two lines once
+        # Cryptnox publishes 1.0.6 -- that, not this step, is the real fix.
         run: |
           "$CHECK_PYTHON" -m pip install --upgrade pip
+          "$CHECK_PYTHON" -m pip install \
+            "cryptnox-sdk-py @ git+https://github.com/embarquech/cryptnox-sdk-py@main"
           "$CHECK_PYTHON" -m pip install .
 
       - name: Check dependency licenses
