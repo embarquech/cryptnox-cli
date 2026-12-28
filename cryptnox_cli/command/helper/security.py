@@ -283,6 +283,7 @@ def process_command_with_puk(
 
 
 def _check_pin_code(card, pin_code, handle_exception: bool = True) -> bool:
+    # Published SDK types verify_pin as str and calls pin.encode("ascii").
     try:
         card.verify_pin(str(pin_code))
     except cryptnox_sdk_py.exceptions.PinBlockedException:
