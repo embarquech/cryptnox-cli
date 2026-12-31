@@ -92,6 +92,14 @@ def single_use_user_key(card) -> bool:
     :param Card card: Card to use
     :return: True when every command after the login needs a fresh one
     """
+    # The applet lets the grant pass, unspent, only through these commands (WalletApplet.java:633-657,
+    # 807-817); any other command uses it up, whether it succeeds or not:
+    #   OPEN SECURE CHANNEL (0x10), MUTUALLY AUTHENTICATE (0x11), GET MANUFACTURER CERT (0xF7),
+    #   GET CARD CERT (0xF8), CHECK USER KEY (0xD6), READ CERT on a public slot,
+    #   CONFIRM DUALGEN with P1=0x02 (status read).
+    # Flows here are decided per command with multi_step, not from this list, so a certificate read
+    # may ask for a PIN it didn't need: safe, just one prompt too many.
+    # This is the general-auth grant; the sign-auth grant (P1=0/0x10) is bound to committed hashes.
     return bool(card.applet_version) and card.applet_version[0] >= 2
 
 
