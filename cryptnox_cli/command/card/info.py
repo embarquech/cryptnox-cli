@@ -12,6 +12,7 @@ from tabulate import tabulate
 
 from ..cards import Cards
 from ..helper.cards import CardManager
+from ..helper.helper_methods import get_derivation, is_single_key
 from ..helper.security import (
     check,
     is_easy_mode
@@ -50,7 +51,9 @@ class Info:
         btc_pubkey = Info._fetch_btc_pubkey(card)
         eth_pubkey = Info._fetch_eth_pubkey(card)
         xrp_pubkey = Info._fetch_xrp_pubkey(card)
-        solana_pubkey = Info._fetch_solana_pubkey(card)
+        # A lone private key is a secp256k1 key, Solana needs an Ed25519 one
+        single_key = is_single_key(card)
+        solana_pubkey = None if single_key else Info._fetch_solana_pubkey(card)
         # BNB uses the same derivation path and key as ETH
 
         # Extract configs before spawning threads (card.user_data access is not thread-safe)
@@ -65,11 +68,14 @@ class Info:
             f_eth = executor.submit(Info._get_eth_info, eth_config, eth_pubkey)
             f_xrp = executor.submit(Info._get_xrp_info, xrp_pubkey)
             f_bnb = executor.submit(Info._get_bnb_info, eth_pubkey)
-            f_sol = executor.submit(Info._get_solana_info, solana_config, solana_pubkey)
+            f_sol = None if single_key else executor.submit(Info._get_solana_info, solana_config, solana_pubkey)
 
         eth_info = f_eth.result()
-        Info._print_info_table([f_btc.result(), eth_info, f_xrp.result(), f_bnb.result(),
-                                f_sol.result()])
+        accounts = [f_btc.result(), eth_info, f_xrp.result(), f_bnb.result()]
+        if f_sol:
+            accounts.append(f_sol.result())
+        Info._print_info_table(accounts)
+        Info._print_btc_pubkey(btc_pubkey)
 
         if not config["eth"]["api_key"] and config["eth"]["endpoint"] == "infura":
             print("\nTo use the Ethereum network with Infura. Go to https://infura.io. "
@@ -84,7 +90,7 @@ class Info:
     def _fetch_btc_pubkey(card):
         config = get_configuration(card)["btc"]
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]].value
+            derivation = get_derivation(card, config["derivation"])
         except KeyError:
             return None
         path = b"" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else BTCwallet.PATH
@@ -97,7 +103,7 @@ class Info:
     def _fetch_eth_pubkey(card):
         config = get_configuration(card)["eth"]
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]].value
+            derivation = get_derivation(card, config["derivation"])
         except KeyError:
             return None
         path = "" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else eth.Api.PATH
@@ -109,6 +115,8 @@ class Info:
     @staticmethod
     def _fetch_xrp_pubkey(card):
         try:
+            if is_single_key(card):
+                return card.get_public_key(cryptnox_sdk_py.Derivation.CURRENT_KEY)
             return card.get_public_key(
                 cryptnox_sdk_py.Derivation.DERIVE,
                 path=xrp_wallet.PATH
@@ -265,6 +273,11 @@ class Info:
             tabulate_data["balance"] = "Network issue"
 
         return tabulate_data
+
+    @staticmethod
+    def _print_btc_pubkey(pubkey) -> None:
+        if pubkey:
+            print(f"\nBitcoin public key: {pubkey}")
 
     @staticmethod
     def _print_info_table(info: List[Dict]) -> None:

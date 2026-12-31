@@ -15,7 +15,7 @@ from tabulate import tabulate
 
 from .command import Command
 from .helper.config import create_config_method
-from .helper.helper_methods import sign
+from .helper.helper_methods import is_single_key, sign
 
 try:
     import enums
@@ -54,6 +54,10 @@ class Solana(Command):
         return 0
 
     def _send(self, card) -> int:
+        if is_single_key(card):
+            print("Solana is not available with a single private key on the card.")
+            return -2
+
         config = get_configuration(card)["solana"]
 
         try:

@@ -58,6 +58,31 @@ class IntRange:
             return argparse.ArgumentTypeError("Must be an integer")
 
 
+def is_single_key(card: cryptnox_sdk_py.Card) -> bool:
+    """
+    Tell if the card holds a lone private key (e.g. imported from a WIF).
+
+    Such a key has no chain code, so no BIP32 path can be derived from it.
+    """
+    try:
+        return card.seed_source == cryptnox_sdk_py.SeedSource.SINGLE
+    except ValueError:
+        # Seed source unknown to the SDK
+        return False
+
+
+def get_derivation(card: cryptnox_sdk_py.Card, name: str) -> cryptnox_sdk_py.Derivation:
+    """
+    Get the derivation to use with the card for the configured derivation name.
+
+    :raises KeyError: The configured derivation is not valid
+    """
+    derivation = cryptnox_sdk_py.Derivation[name]
+    if is_single_key(card):
+        return cryptnox_sdk_py.Derivation.CURRENT_KEY
+    return derivation
+
+
 def sign(card: cryptnox_sdk_py.Card, message: bytes,
          derivation: cryptnox_sdk_py.Derivation = cryptnox_sdk_py.Derivation.CURRENT_KEY,
          key_type: cryptnox_sdk_py.KeyType = cryptnox_sdk_py.KeyType.K1, path: str = "",
@@ -83,7 +108,15 @@ def sign(card: cryptnox_sdk_py.Card, message: bytes,
     if not signature:
         if not pin_code:
             pin_code = security.check_pin_code(card)
-        signature = card.sign(message, derivation, key_type, path, pin_code)
+        try:
+            signature = card.sign(message, derivation, key_type, path, pin_code)
+        except cryptnox_sdk_py.exceptions.GenericException as error:
+            # Early 2.0 applets sign only with keys derived at depth 4 or more, which a lone key never is
+            if is_single_key(card) and bytes(error.status[:2]) == b"\x69\x85":
+                raise cryptnox_sdk_py.exceptions.KeySelectionException(
+                    "The card refuses to sign with a single private key (WIF import): this build of its "
+                    "applet signs only with keys derived from a seed.") from error
+            raise
 
     if not signature:
         raise ValueError("Error in getting the signature")

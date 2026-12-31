@@ -16,7 +16,7 @@ from tabulate import tabulate
 from .command import Command
 from .erc_token import contract
 from .helper.config import create_config_method
-from .helper.helper_methods import sign
+from .helper.helper_methods import get_derivation, is_single_key, sign
 from .helper.notification import MORE_THAN_X_RESULTS, MONTH_PERIOD_IN_BLOCKS
 
 try:
@@ -427,7 +427,7 @@ class Contract(Command):
             return 2
 
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["eth"]["derivation"]]
+            derivation = get_derivation(card, config["eth"]["derivation"])
         except LookupError:
             print("Derivation value not valid")
             return 1
@@ -571,7 +571,7 @@ class Eth(Command):
         config = get_configuration(card)["eth"]
 
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]]
+            derivation = get_derivation(card, config["derivation"])
         except KeyError:
             print("Derivation is invalid")
             return 1
@@ -609,7 +609,8 @@ class Eth(Command):
         path = b"" if derivation == cryptnox_sdk_py.Derivation.CURRENT_KEY else wallet.Api.PATH
         public_key = card.get_public_key(derivation, path=path, compressed=False)
 
-        card.derive(path=wallet.Api.PATH)
+        if not is_single_key(card):
+            card.derive(path=wallet.Api.PATH)
         from_address = wallet.checksum_address(public_key)
         balance = endpoint.get_balance(from_address)
         max_spendable = balance - price * limit
@@ -656,7 +657,7 @@ class Eth(Command):
     def _send_token(self, card):
         config = get_configuration(card)["eth"]
         try:
-            derivation = cryptnox_sdk_py.Derivation[config["derivation"]]
+            derivation = get_derivation(card, config["derivation"])
         except LookupError:
             print("Derivation value not valid")
             return 1
