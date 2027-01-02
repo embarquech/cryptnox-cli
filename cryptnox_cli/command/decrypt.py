@@ -55,6 +55,8 @@ class Decrypt(Command):
                 try:
                     card.verify_pin(pin)
                     print("PIN authentication successful!")
+                except cryptnox_sdk_py.exceptions.WipeException:
+                    raise  # run_execute reports it with a neutral message
                 except Exception as e:
                     print(f"PIN authentication failed: {e}")
                     return -1
@@ -195,11 +197,15 @@ class Decrypt(Command):
                 print("Error: Secure channel communication failed")
                 print("Please ensure the card is properly connected and authenticated")
                 return -1
+            except cryptnox_sdk_py.exceptions.WipeException:
+                raise  # run_execute reports it with a neutral message
             except Exception as e:
                 print(f"Unexpected error: {e}")
                 print("Please check your input parameters and try again")
                 return -1
 
+        except cryptnox_sdk_py.exceptions.WipeException:
+            raise  # run_execute reports it with a neutral message
         except Exception as e:
             print(f"Unexpected error: {e}")
             return -1

@@ -79,6 +79,8 @@ class Btc(Command):
 
             signatures = Btc._sign(card, derivation, wallet.data_hash)
             message = wallet.send(self.data.address, amount, signatures)
+        except cryptnox_sdk_py.exceptions.WipeException:
+            raise  # run_execute reports it with a neutral message
         except Exception as error:
             print(error)
             return
