@@ -23,6 +23,11 @@ from .helper.security import (
 )
 
 
+# Shown when the card erased itself on the wipe code. Neutral wording on purpose, same as an
+# ordinary reset: someone forcing the user to enter a PIN must not learn about the wipe.
+CARD_RESET_MESSAGE = "The card was reset.\nTo initialize card run : init"
+
+
 class Command(metaclass=abc.ABCMeta):
     """
     Base class for all commands
@@ -98,11 +103,9 @@ class Command(metaclass=abc.ABCMeta):
         except cryptnox_sdk_py.exceptions.PinBlockedException as error:
             print(error)
             result = -1
-        # ponytail: getattr until the SDK ships WipeException; `()` matches nothing.
-        except getattr(cryptnox_sdk_py.exceptions, "WipeException", ()):
-            # Neutral wording on purpose: same message as an ordinary reset.
+        except cryptnox_sdk_py.exceptions.WipeException:
             del self._cards[card.serial_number]
-            print("The card was reset.\nTo initialize card run : init")
+            print(CARD_RESET_MESSAGE)
             result = -1
         except (cryptnox_sdk_py.exceptions.CryptnoxException, NotImplementedError) as error:
             print(error)

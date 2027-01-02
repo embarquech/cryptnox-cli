@@ -1,8 +1,7 @@
 """
 Tests for the wipe_code command and the WipeException handling.
 
-cryptnox-sdk-py 1.0.5 has no wipe-code API yet, so the card and the
-exception are faked.
+The card is faked.
 """
 import argparse
 from argparse import Namespace
@@ -12,8 +11,11 @@ import cryptnox_sdk_py
 import pytest
 
 from cryptnox_cli.command import wipe_code
+from cryptnox_cli.command.btc import Btc
 from cryptnox_cli.command.command import Command
+from cryptnox_cli.command.decrypt import Decrypt
 from cryptnox_cli.command.helper.cards import CardManager
+from cryptnox_cli.command.musig2 import Musig2
 from cryptnox_cli.command.options import options
 
 
@@ -152,27 +154,51 @@ class Raising(Command):
         raise self.error
 
 
-class FakeWipeException(cryptnox_sdk_py.exceptions.CryptnoxException):
-    pass
+WIPED = cryptnox_sdk_py.exceptions.WipeException("Duress wipe: the card erased itself")
+
+
+def assert_neutral(out):
+    assert "The card was reset." in out
+    assert "wipe" not in out.lower() and "duress" not in out.lower() and "erased" not in out.lower()
 
 
 def test_wipe_exception_drops_card_and_prints_neutral_reset(capsys):
     cards = mock.MagicMock()
-    with mock.patch.object(cryptnox_sdk_py.exceptions, "WipeException", FakeWipeException, create=True):
-        result = Raising(FakeWipeException(), cards).run_execute(FakeCard())
-    assert result == -1
+    assert Raising(WIPED, cards).run_execute(FakeCard()) == -1
     cards.__delitem__.assert_called_once_with(42)
-    out = capsys.readouterr().out
-    assert "The card was reset." in out and "wipe" not in out.lower()
+    assert_neutral(capsys.readouterr().out)
 
 
-def test_later_handlers_still_work_on_sdk_without_wipe_exception(capsys):
-    """Errors reaching the clauses after WipeException must not crash on an SDK lacking it."""
-    if hasattr(cryptnox_sdk_py.exceptions, "WipeException"):
-        pytest.skip("installed SDK defines WipeException")
-    error = cryptnox_sdk_py.exceptions.CryptnoxException("boom")
-    assert Raising(error, mock.MagicMock()).run_execute(FakeCard()) == -1
-    assert "boom" in capsys.readouterr().out
+@pytest.mark.parametrize("action", ["address", "sign", "send"])
+def test_musig2_wipe_prints_neutral_reset(action, capsys):
+    command = Musig2(Namespace(action=action, verbose=False))
+    with mock.patch.object(Musig2, f"_{action}", side_effect=WIPED):
+        assert command.execute() == -1
+    assert_neutral(capsys.readouterr().out)
+
+
+def test_btc_send_wipe_prints_neutral_reset(capsys):
+    card = mock.MagicMock(serial_number=42, type=ord("B"))
+    data = Namespace(action="send", address="addr", amount=0.1, fees=1, network="testnet")
+    with mock.patch("cryptnox_cli.command.btc.get_configuration", return_value={
+            "btc": {"derivation": "CURRENT_KEY", "endpoint": "https://blkhub.net/api/", "network": "testnet"}}), \
+            mock.patch("cryptnox_cli.command.btc.BTCwallet") as wallet, \
+            mock.patch("cryptnox_cli.command.btc.BlkHubApi"), \
+            mock.patch.object(Btc, "_check"), \
+            mock.patch("cryptnox_cli.command.btc.sign", side_effect=WIPED):
+        wallet.PATH = "m"
+        wallet.return_value.data_hash = [b"0" * 32]
+        assert Btc(data, mock.MagicMock()).run_execute(card) == -1
+    assert_neutral(capsys.readouterr().out)
+
+
+@pytest.mark.parametrize("failing", ["verify_pin", "decrypt"])
+def test_decrypt_wipe_prints_neutral_reset(failing, capsys):
+    card = mock.MagicMock(serial_number=42)
+    getattr(card, failing).side_effect = WIPED
+    data = Namespace(mode="symmetric", pubkey="", data="", pin="000000000")
+    assert Decrypt(data, mock.MagicMock()).run_execute(card) == -1
+    assert_neutral(capsys.readouterr().out)
 
 
 # --- CLI parser ---------------------------------------------------------------

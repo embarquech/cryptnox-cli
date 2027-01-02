@@ -27,7 +27,7 @@ import cryptnox_sdk_py
 import requests
 from cryptnox_sdk_py.secure_pin import send_with_pin
 
-from .command import Command
+from .command import CARD_RESET_MESSAGE, Command
 from .helper.cards import ExitException
 from .helper.security import Unauthorized, check_pin_code
 from .user_keys import authenticate as user_key_authenticate
@@ -89,6 +89,9 @@ class Musig2(Command):
             print(f"\nThe card rejected a MuSig2 command (status 0x{error.status.hex().upper()}).")
             print("This usually means the card is not a Basic G2 card with MuSig2 support.")
             return -2
+        except cryptnox_sdk_py.exceptions.WipeException:
+            print(CARD_RESET_MESSAGE)
+            return -1
         except cryptnox_sdk_py.exceptions.CryptnoxException as error:
             print(error)
             return -1
